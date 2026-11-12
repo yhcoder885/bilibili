@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+*api-key*
+*api_key*
+*seedai-key*
+*.part
+*.zip
+.scratch/
+*.play.json
+*.dash.json
+*.hq-dash.json
+*.q64f1.json
+*.q80f4048.json

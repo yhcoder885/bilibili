@@ -1,0 +1,1141 @@
+[
+  {
+    "bvid": "BV1Gmus6SE6M",
+    "url": "https://www.bilibili.com/video/BV1Gmus6SE6M/",
+    "title": "“惟有天宫仙阙。”",
+    "owner": {
+      "name": "CHUNG_G",
+      "mid": 223303462
+    },
+    "cid": 40669219566,
+    "duration_seconds_reported": 34,
+    "description": "惟有东方仙境",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1Gmus6SE6M-cover.jpg",
+        "bytes": 580983
+      },
+      {
+        "path": "research/mj-collection-study/BV1Gmus6SE6M-first.jpg",
+        "bytes": 87059
+      },
+      {
+        "path": "research/mj-collection-study/BV1Gmus6SE6M-sheet-1.jpg",
+        "bytes": 707645
+      },
+      {
+        "path": "research/mj-collection-study/BV1Gmus6SE6M-sheet-2.jpg",
+        "bytes": 47817
+      },
+      {
+        "path": "research/mj-collection-study/BV1Gmus6SE6M.mp4",
+        "bytes": 3316211,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 478,
+              "height": 854
+            }
+          ],
+          "format": {
+            "duration": "33.566625"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 17,
+    "frame_directory": "research/mj-collection-study/BV1Gmus6SE6M-frames"
+  },
+  {
+    "bvid": "BV1KY3R6bExg",
+    "url": "https://www.bilibili.com/video/BV1KY3R6bExg/",
+    "title": "天宫学院 #微剧情",
+    "owner": {
+      "name": "莫可呆-AIGC",
+      "mid": 61072666
+    },
+    "cid": 40526939380,
+    "duration_seconds_reported": 106,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg-cover.jpg",
+        "bytes": 117245
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg-first.jpg",
+        "bytes": 85719
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg-higher.mp4",
+        "bytes": 26664219,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1280,
+              "height": 720
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "105.442018"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg-sheet-1.jpg",
+        "bytes": 571597
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg-sheet-2.jpg",
+        "bytes": 506074
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg-sheet-3.jpg",
+        "bytes": 110854
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg.m4a",
+        "bytes": 873776,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "105.442018"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg.mp4",
+        "bytes": 11498567,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 852,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "105.433313"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1KY3R6bExg.transcript.json",
+        "bytes": 555
+      }
+    ],
+    "sampled_frame_count": 35,
+    "frame_directory": "research/mj-collection-study/BV1KY3R6bExg-frames"
+  },
+  {
+    "bvid": "BV1N5eu6sEmu",
+    "url": "https://www.bilibili.com/video/BV1N5eu6sEmu/",
+    "title": "《万灵绘卷》：广寒宫",
+    "owner": {
+      "name": "小松花-",
+      "mid": 3690988339988958
+    },
+    "cid": 41959362116,
+    "duration_seconds_reported": 39,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1N5eu6sEmu-cover.jpg",
+        "bytes": 344831
+      },
+      {
+        "path": "research/mj-collection-study/BV1N5eu6sEmu-first.jpg",
+        "bytes": 85883
+      },
+      {
+        "path": "research/mj-collection-study/BV1N5eu6sEmu-sheet-1.jpg",
+        "bytes": 623890
+      },
+      {
+        "path": "research/mj-collection-study/BV1N5eu6sEmu-sheet-2.jpg",
+        "bytes": 119910
+      },
+      {
+        "path": "research/mj-collection-study/BV1N5eu6sEmu.mp4",
+        "bytes": 2486694,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 852,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "38.800000"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 19,
+    "frame_directory": "research/mj-collection-study/BV1N5eu6sEmu-frames"
+  },
+  {
+    "bvid": "BV1QbduBSEc8",
+    "url": "https://www.bilibili.com/video/BV1QbduBSEc8/",
+    "title": "初登仙路，心浮气躁，最易为儿女情长所惑。 情乱则神散，神散则道消。",
+    "owner": {
+      "name": "不等AI离子",
+      "mid": 357956
+    },
+    "cid": 38174458567,
+    "duration_seconds_reported": 61,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8-cover.jpg",
+        "bytes": 83057
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8-first.jpg",
+        "bytes": 27736
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8-higher.mp4",
+        "bytes": 5212890,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1280,
+              "height": 720
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "60.232562"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8-sheet-1.jpg",
+        "bytes": 330004
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8-sheet-2.jpg",
+        "bytes": 266099
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8.m4a",
+        "bytes": 495824,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "60.232562"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8.mp4",
+        "bytes": 2025545,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 852,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "60.200000"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1QbduBSEc8.transcript.json",
+        "bytes": 2
+      }
+    ],
+    "sampled_frame_count": 30,
+    "frame_directory": "research/mj-collection-study/BV1QbduBSEc8-frames"
+  },
+  {
+    "bvid": "BV1Qhp96cEyL",
+    "url": "https://www.bilibili.com/video/BV1Qhp96cEyL/",
+    "title": "《万灵绘卷》：浮光",
+    "owner": {
+      "name": "小松花-",
+      "mid": 3690988339988958
+    },
+    "cid": 42677897895,
+    "duration_seconds_reported": 24,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1Qhp96cEyL-cover.jpg",
+        "bytes": 476304
+      },
+      {
+        "path": "research/mj-collection-study/BV1Qhp96cEyL-first.jpg",
+        "bytes": 65037
+      },
+      {
+        "path": "research/mj-collection-study/BV1Qhp96cEyL-higher.mp4",
+        "bytes": 5819210,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1280,
+              "height": 720
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "23.637914"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1Qhp96cEyL-sheet-1.jpg",
+        "bytes": 403436
+      },
+      {
+        "path": "research/mj-collection-study/BV1Qhp96cEyL.mp4",
+        "bytes": 2475686,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 852,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "23.633438"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 12,
+    "frame_directory": "research/mj-collection-study/BV1Qhp96cEyL-frames"
+  },
+  {
+    "bvid": "BV1TxykBrEEj",
+    "url": "https://www.bilibili.com/video/BV1TxykBrEEj/",
+    "title": "叩天门，达天听，与天地同寿，断红尘因果",
+    "owner": {
+      "name": "不等AI离子",
+      "mid": 357956
+    },
+    "cid": 33477165833,
+    "duration_seconds_reported": 17,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1TxykBrEEj-cover.jpg",
+        "bytes": 355048
+      },
+      {
+        "path": "research/mj-collection-study/BV1TxykBrEEj-first.jpg",
+        "bytes": 66890
+      },
+      {
+        "path": "research/mj-collection-study/BV1TxykBrEEj-sheet-1.jpg",
+        "bytes": 230999
+      },
+      {
+        "path": "research/mj-collection-study/BV1TxykBrEEj.mp4",
+        "bytes": 845299,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 852,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "16.866313"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 8,
+    "frame_directory": "research/mj-collection-study/BV1TxykBrEEj-frames"
+  },
+  {
+    "bvid": "BV1WYeQ63Eo5",
+    "url": "https://www.bilibili.com/video/BV1WYeQ63Eo5/",
+    "title": "江湖美人，刀剑如梦",
+    "owner": {
+      "name": "依亦",
+      "mid": 7329542
+    },
+    "cid": 42016637027,
+    "duration_seconds_reported": 29,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1WYeQ63Eo5-cover.jpg",
+        "bytes": 113398
+      },
+      {
+        "path": "research/mj-collection-study/BV1WYeQ63Eo5-first.jpg",
+        "bytes": 53741
+      },
+      {
+        "path": "research/mj-collection-study/BV1WYeQ63Eo5-sheet-1.jpg",
+        "bytes": 538204
+      },
+      {
+        "path": "research/mj-collection-study/BV1WYeQ63Eo5.mp4",
+        "bytes": 2965313,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 480,
+              "height": 852
+            }
+          ],
+          "format": {
+            "duration": "28.400250"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 14,
+    "frame_directory": "research/mj-collection-study/BV1WYeQ63Eo5-frames"
+  },
+  {
+    "bvid": "BV1bXeF6iEgT",
+    "url": "https://www.bilibili.com/video/BV1bXeF6iEgT/",
+    "title": "“御六气之辩，以游无穷。”",
+    "owner": {
+      "name": "CHUNG_G",
+      "mid": 223303462
+    },
+    "cid": 41931375176,
+    "duration_seconds_reported": 37,
+    "description": "-",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1bXeF6iEgT-cover.jpg",
+        "bytes": 692023
+      },
+      {
+        "path": "research/mj-collection-study/BV1bXeF6iEgT-first.jpg",
+        "bytes": 58243
+      },
+      {
+        "path": "research/mj-collection-study/BV1bXeF6iEgT-higher.mp4",
+        "bytes": 8435568,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 716,
+              "height": 1280
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "36.400000"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1bXeF6iEgT-sheet-1.jpg",
+        "bytes": 681132
+      },
+      {
+        "path": "research/mj-collection-study/BV1bXeF6iEgT-sheet-2.jpg",
+        "bytes": 86669
+      },
+      {
+        "path": "research/mj-collection-study/BV1bXeF6iEgT.mp4",
+        "bytes": 3836954,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 478,
+              "height": 854
+            }
+          ],
+          "format": {
+            "duration": "36.400000"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 18,
+    "frame_directory": "research/mj-collection-study/BV1bXeF6iEgT-frames"
+  },
+  {
+    "bvid": "BV1dA8F6PEgQ",
+    "url": "https://www.bilibili.com/video/BV1dA8F6PEgQ/",
+    "title": "《万灵绘卷》：入画",
+    "owner": {
+      "name": "小松花-",
+      "mid": 3690988339988958
+    },
+    "cid": 41091402485,
+    "duration_seconds_reported": 22,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1dA8F6PEgQ-cover.jpg",
+        "bytes": 401457
+      },
+      {
+        "path": "research/mj-collection-study/BV1dA8F6PEgQ-first.jpg",
+        "bytes": 59122
+      },
+      {
+        "path": "research/mj-collection-study/BV1dA8F6PEgQ-sheet-1.jpg",
+        "bytes": 411773
+      },
+      {
+        "path": "research/mj-collection-study/BV1dA8F6PEgQ.mp4",
+        "bytes": 2249055,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 854,
+              "height": 474
+            }
+          ],
+          "format": {
+            "duration": "21.400125"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 11,
+    "frame_directory": "research/mj-collection-study/BV1dA8F6PEgQ-frames"
+  },
+  {
+    "bvid": "BV1ekpr6NEsV",
+    "url": "https://www.bilibili.com/video/BV1ekpr6NEsV/",
+    "title": "享受风吧，叶落花飞花满天",
+    "owner": {
+      "name": "依亦",
+      "mid": 7329542
+    },
+    "cid": 42726132982,
+    "duration_seconds_reported": 41,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1ekpr6NEsV-cover.jpg",
+        "bytes": 86054
+      },
+      {
+        "path": "research/mj-collection-study/BV1ekpr6NEsV-first.jpg",
+        "bytes": 74007
+      },
+      {
+        "path": "research/mj-collection-study/BV1ekpr6NEsV-sheet-1.jpg",
+        "bytes": 569151
+      },
+      {
+        "path": "research/mj-collection-study/BV1ekpr6NEsV-sheet-2.jpg",
+        "bytes": 156379
+      },
+      {
+        "path": "research/mj-collection-study/BV1ekpr6NEsV.mp4",
+        "bytes": 4222137,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 852,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "40.833438"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 20,
+    "frame_directory": "research/mj-collection-study/BV1ekpr6NEsV-frames"
+  },
+  {
+    "bvid": "BV1oubn6ZExf",
+    "url": "https://www.bilibili.com/video/BV1oubn6ZExf/",
+    "title": "宗门的日常",
+    "owner": {
+      "name": "莫可呆-AIGC",
+      "mid": 61072666
+    },
+    "cid": 41629582841,
+    "duration_seconds_reported": 49,
+    "description": "",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1oubn6ZExf-cover.jpg",
+        "bytes": 446718
+      },
+      {
+        "path": "research/mj-collection-study/BV1oubn6ZExf-first.jpg",
+        "bytes": 75464
+      },
+      {
+        "path": "research/mj-collection-study/BV1oubn6ZExf-sheet-1.jpg",
+        "bytes": 534518
+      },
+      {
+        "path": "research/mj-collection-study/BV1oubn6ZExf-sheet-2.jpg",
+        "bytes": 255567
+      },
+      {
+        "path": "research/mj-collection-study/BV1oubn6ZExf.mp4",
+        "bytes": 5252381,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 854,
+              "height": 478
+            }
+          ],
+          "format": {
+            "duration": "48.700063"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 24,
+    "frame_directory": "research/mj-collection-study/BV1oubn6ZExf-frames"
+  },
+  {
+    "bvid": "BV1sBpb6JEvC",
+    "url": "https://www.bilibili.com/video/BV1sBpb6JEvC/",
+    "title": "文艺少女，与自己静静相处",
+    "owner": {
+      "name": "依亦",
+      "mid": 7329542
+    },
+    "cid": 42598204686,
+    "duration_seconds_reported": 34,
+    "description": "-",
+    "collection": "mj-collection-study",
+    "assets": [
+      {
+        "path": "research/mj-collection-study/BV1sBpb6JEvC-cover.jpg",
+        "bytes": 149963
+      },
+      {
+        "path": "research/mj-collection-study/BV1sBpb6JEvC-first.jpg",
+        "bytes": 95121
+      },
+      {
+        "path": "research/mj-collection-study/BV1sBpb6JEvC-higher.mp4",
+        "bytes": 6827214,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 716,
+              "height": 1280
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "33.251043"
+          }
+        }
+      },
+      {
+        "path": "research/mj-collection-study/BV1sBpb6JEvC-sheet-1.jpg",
+        "bytes": 757315
+      },
+      {
+        "path": "research/mj-collection-study/BV1sBpb6JEvC-sheet-2.jpg",
+        "bytes": 52072
+      },
+      {
+        "path": "research/mj-collection-study/BV1sBpb6JEvC.mp4",
+        "bytes": 3349871,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 478,
+              "height": 854
+            }
+          ],
+          "format": {
+            "duration": "33.233563"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 17,
+    "frame_directory": "research/mj-collection-study/BV1sBpb6JEvC-frames"
+  },
+  {
+    "bvid": "BV1Hpun6nEHa",
+    "url": "https://www.bilibili.com/video/BV1Hpun6nEHa/",
+    "title": "用Midjourney 8.2复刻一场东方幻梦 | 附近似情绪板功能的提示词框架",
+    "owner": {
+      "name": "KishenArt",
+      "mid": 196586098
+    },
+    "cid": 40653032840,
+    "duration_seconds_reported": 19,
+    "description": "最近用 Midjourney 8.2 测试生成东方电影感肖像\n我没有想做传统古风，而是尝试把东方美学、复古胶片质感和电影叙事融合在一起\n红色空间、低照度光影、柔焦镜头、人物情绪，共同营造一种像旧电影片段一样的感觉\n而这次的测试灵感也来自于Midjourney的情绪板功能\n既用提示词构建的类似于情绪板功能的框架，再通过参考图使用MJ8.2生成风格一致的作品图\n\t\n片段背景音乐：归零-魔鬼花园-李安健\nFilm Design by @KishenArt \n原创作品，禁止盗用搬运\n使用方法\n打开LibTV，创建新项目，上传情绪板参考图\n在提示词的框里输入以下提示词框架\n仔细阅读提示词，按照你的细节需求修改可自定义的地方\n使用MJ8.2，提交开始生图即可\n声明：我提供的是自己原创的近似情绪版功能的提示词框架，希望大家使用提示词框架生成属于自己的风格\n\t\n================================\n\t\n~情绪板功能的提示词框架~\n\t\n请根据我上传的所有参考图片进行综合创作。\n\t\n这些图片不是简单复制对象，而是作为不同维度的视觉参考，请严格按照以下逻辑理解：\n\t\n===============================\n\t\n参考图 {{Image 1}} {{Image 2}} {{Image 3}} 参考图越多越好} ：\n\t\n作为【视觉风格参考】\n\t\n提取：\n\t\n- 艺术风格\n- 摄影语言\n- 发型特点\n- 服装风格\n- 审美方向\n- 整体氛围\n\t\n保持：\n\t\n整体视觉风格与参考图一致\n\t\n【摄影风格】\n\t\n采用参考图片中的：\n\t\n- 摄影语言\n- 镜头质感\n- 景深关系\n- 胶片颗粒\n- 真实摄影效果\n\t\n作为【色彩与光影参考】\n\t\n提取：\n\t\n- 主色调\n- 辅助色\n- 明暗关系\n- 光源颜色\n- 氛围感\n\t\n保持相同调色方向\n\t\n【视觉要求】\n\t\n保持：\n- 高级电影感\n- 真实摄影质感\n- 自然皮肤纹理\n- 丰富空间层次\n- 统一视觉风格\n\t\n避免：\n- AI塑料感\n- 过度磨皮\n- 廉价商业风\n- 风格混乱\n- 五官异常\n- 结构错误\n\t\n--------------------------\n\t\n参考图 {{Image }} ：\n作为【人物角色参考】\n\t\n提取：\n\t\n- 人物气质\n- 年龄感觉\n- 面部特征方向\n保持人物视觉特征\n\t\n-------------------------\n\t\n【最终创作目标】\n输入【画面内容的提示词】",
+    "collection": "mj-research",
+    "assets": [
+      {
+        "path": "research/mj-research/BV1Hpun6nEHa-cover-original.jpg",
+        "bytes": 155690
+      },
+      {
+        "path": "research/mj-research/BV1Hpun6nEHa-firstframe-original.jpg",
+        "bytes": 98478
+      },
+      {
+        "path": "research/mj-research/BV1Hpun6nEHa-sheet-1.jpg",
+        "bytes": 355474
+      },
+      {
+        "path": "research/mj-research/BV1Hpun6nEHa.mp4",
+        "bytes": 1168302,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 640,
+              "height": 360
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "18.436689"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 9,
+    "frame_directory": "research/mj-research/BV1Hpun6nEHa"
+  },
+  {
+    "bvid": "BV1JWgP6zES7",
+    "url": "https://www.bilibili.com/video/BV1JWgP6zES7/",
+    "title": "用 Midjourney 8.2 和 Seedance2.5 创作的东方幻境 | 附MJ提示词",
+    "owner": {
+      "name": "KishenArt",
+      "mid": 196586098
+    },
+    "cid": 40906394383,
+    "duration_seconds_reported": 27,
+    "description": "视频中人像画面提示词如下，使用Midjourney 8.2生成,前两条视频作品有详细的教程以及适用于情绪版功能的提示词框架，可以结合着用：\n========================\nA mysterious ancient Chinese noble woman, wearing a vermilion red silk robe with golden phoenix embroidery, jade pearl phoenix crown, delicate gold ornaments, elegant black traditional hairstyle, cinnabar forehead ornament, refined oriental makeup, calm deep eyes, timeless Eastern beauty.\nAncient Chinese palace interior, red silk curtains, carved wood, golden lanterns, antique decorations, warm candlelight, blurred jewelry foreground, dreamy layered composition.\nCinematic oriental portrait, Tang dynasty aesthetic, classical Chinese painting atmosphere, high fashion editorial photography, deep red and gold palette, mysterious royal mood, realistic silk texture, intricate embroidery, natural skin, delicate face, oriental goddess feeling, ARRI Alexa 65, 85mm lens, shallow depth of field, dreamy bokeh, Kodak film look, ultra realistic, masterpiece, 8k detail.\n========================\nPics Design by @KishenArt  \n原创作品，禁止盗用搬运",
+    "collection": "mj-research",
+    "assets": [
+      {
+        "path": "research/mj-research/BV1JWgP6zES7-sheet-1.jpg",
+        "bytes": 273821
+      },
+      {
+        "path": "research/mj-research/BV1JWgP6zES7.mp4",
+        "bytes": 1303425,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 640,
+              "height": 360
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "26.772653"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 9,
+    "frame_directory": "research/mj-research/BV1JWgP6zES7"
+  },
+  {
+    "bvid": "BV1Q7bC6DEma",
+    "url": "https://www.bilibili.com/video/BV1Q7bC6DEma/",
+    "title": "中式意境宫阙 | AIGC教程 【第五十九期】",
+    "owner": {
+      "name": "非叔的AIGC",
+      "mid": 105504349
+    },
+    "cid": 40929069980,
+    "duration_seconds_reported": 31,
+    "description": "我这套仙宫教程，教的是怎么写出仙侠那种仙气飘飘、又宏伟的仙宫画面，再让它动起来。说几个我写的时候的心思。\n\n仙宫为什么看着宏伟？\n我没把宫殿平摆在地上，而是让它悬浮在云海之上。画幅用16:9加极致超广角，再用对称单点透视，整个宫殿往纵深里推，压迫感就出来了。前景我还放了一个渺小的传统服饰人物，当个视觉落脚点。巨大宫殿配一个渺小的人，这个对比一上，宏伟就立住了，光有大场景没有比例参照显不出大。\n\n仙气飘飘那种感觉怎么写出来？\n靠两层。一层是光，我写丁达尔光束穿透薄雾，体积云海翻涌，光有穿透感就有仙气。一层是动，云雾流动、衣袂飘动、光影摇曳，这些环境动态一加，画面就活了。\n\n对比怎么做出？\n颜色上我定了中式对比，朱红和暗褐的暖，对青蓝和云白的冷。暖压在冷里，画面就撑得起来，不会糊成一团。再加上前面说的宫殿和人的体量对比，两层对比叠着看。\n\n怎么让画动起来还不走样？\n图生视频这块，我先让AI分析原图的场景、人物、画风和色调，再生成4秒，别上来就瞎动。主角给一个符合场景的自然动作，行走、迈步、抬手、远眺，动作舒缓，别太夸张。运镜我备了三种，向前平移推进、向后拉移、弧形环绕，让它根据构图自己挑最合适的那个，轨迹要平滑不能抖。还有一句必须写，全程保持原图画风和色调不变，不然一动就跑偏了。\n\n想看两段完整提示词，往下翻。",
+    "collection": "mj-research",
+    "assets": [
+      {
+        "path": "research/mj-research/BV1Q7bC6DEma-sheet-1.jpg",
+        "bytes": 427661
+      },
+      {
+        "path": "research/mj-research/BV1Q7bC6DEma-sheet-2.jpg",
+        "bytes": 73871
+      },
+      {
+        "path": "research/mj-research/BV1Q7bC6DEma.mp4",
+        "bytes": 1071375,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 360,
+              "height": 480
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "30.046689"
+          }
+        }
+      }
+    ],
+    "sampled_frame_count": 10,
+    "frame_directory": "research/mj-research/BV1Q7bC6DEma"
+  },
+  {
+    "bvid": "BV1Sp6TYkETL",
+    "url": "https://www.bilibili.com/video/BV1Sp6TYkETL/",
+    "title": "Midjourney｜sref样式参考，到底参考了什么？",
+    "owner": {
+      "name": "猛立AI",
+      "mid": 89262559
+    },
+    "cid": 27141603556,
+    "duration_seconds_reported": 457,
+    "description": "一个视频带你搞懂--sref，建议收藏！",
+    "collection": "mj-research",
+    "assets": [
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL-sheet-1.jpg",
+        "bytes": 423991
+      },
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL-sheet-2.jpg",
+        "bytes": 415668
+      },
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL-sheet-3.jpg",
+        "bytes": 390647
+      },
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL-sheet-4.jpg",
+        "bytes": 377995
+      },
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL-sheet-5.jpg",
+        "bytes": 94755
+      },
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL.mp4",
+        "bytes": 9895520,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 558,
+              "height": 360
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "456.086100"
+          }
+        }
+      },
+      {
+        "path": "research/mj-research/BV1Sp6TYkETL.transcript.json",
+        "bytes": 21468
+      }
+    ],
+    "sampled_frame_count": 38,
+    "frame_directory": "research/mj-research/BV1Sp6TYkETL"
+  },
+  {
+    "bvid": "BV1gr421877U",
+    "url": "https://www.bilibili.com/video/BV1gr421877U/",
+    "title": "Midjourney新指令sref怎么用？和垫图有什么区别？",
+    "owner": {
+      "name": "设计师doo",
+      "mid": 37661915
+    },
+    "cid": 1470774643,
+    "duration_seconds_reported": 184,
+    "description": "Midjourney推出了sref（风格参考功能），和一般的垫图不同，该功能可以只提取参考图的美学风格，而不受其他元素的干扰。非常适合用来做套系感强的整体性作品。兼容V6和niji6模式。支持多图片风格参考，并允许精控参考比重。比普通垫图更加灵活。",
+    "collection": "mj-research",
+    "assets": [
+      {
+        "path": "research/mj-research/BV1gr421877U-sheet-1.jpg",
+        "bytes": 226925
+      },
+      {
+        "path": "research/mj-research/BV1gr421877U-sheet-2.jpg",
+        "bytes": 327244
+      },
+      {
+        "path": "research/mj-research/BV1gr421877U-sheet-3.jpg",
+        "bytes": 360040
+      },
+      {
+        "path": "research/mj-research/BV1gr421877U-sheet-4.jpg",
+        "bytes": 121605
+      },
+      {
+        "path": "research/mj-research/BV1gr421877U.mp4",
+        "bytes": 3207201,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 540,
+              "height": 360
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "183.295333"
+          }
+        }
+      },
+      {
+        "path": "research/mj-research/BV1gr421877U.transcript.json",
+        "bytes": 8275
+      }
+    ],
+    "sampled_frame_count": 31,
+    "frame_directory": "research/mj-research/BV1gr421877U"
+  },
+  {
+    "bvid": "BV1sS2hBVEPy",
+    "url": "https://www.bilibili.com/video/BV1sS2hBVEPy/",
+    "title": "Midjourney，从0到大师只需一个视频",
+    "owner": {
+      "name": "每天6分钟英语",
+      "mid": 1633785256
+    },
+    "cid": 34482556566,
+    "duration_seconds_reported": 3334,
+    "description": "这份 Midjourney 教程从基础到进阶，全面讲解了如何高效使用 MJ 生成高质量图片。首先强调 “小而精开始，再逐步添加细节” 的提示词思路，通过不断迭代让画面更贴近预期，例如从 “koala” 一步步扩展到 “绅士考拉站在酒吧外”\nMidjourney\n。教程指出，提示词顺序会影响重点：先写主体，画面会更突出；先写环境，会强化场景\nMidjourney\n。\n接着介绍关键参数：\nStylize（风格化）：0–1000，数值越高越美术化，越低越贴近提示词\nMidjourney\n。\nStyle Raw：更写实、忠实提示词，适合照片级图像\nMidjourney\n。\nSeed（种子）：固定蓝图，可用于“科学测试某个词对画面影响”\nMidjourney\n。\nPermutations（多版本测试）：用 { , happy } 一次生成对照组图像，快速比较不同词语效果\nMidjourney\n。\n教程也深入讲解 Variation（变化图），尤其推荐 Strong Variation（强变化），可修复画面问题、寻找更好版本，而 subtle 效果太弱不建议使用\nMidjourney\n。\n在编辑器部分，解释了 Inpainting（局部重绘） 与 Outpainting（扩图） 的使用方式，并强调修改时要“重写完整提示词，而非只写修改点”\nMidjourney\n。此外还展示 Retexture（重纹理） 功能，可保持形状但换风格\nMidjourney\n。\n文件也介绍了三种参考方式：\nImage Prompt（图像提示）\nStyle Reference（风格参照）\nCharacter Reference（角色参照 + 角色权重） 最建议把角色权重调至 0，仅保留脸部特征\nMidjourney\n。\n最后讲解了网站导航、作品管理、Moodboard、个人风格 Profile 等功能，为用户提供创作到管理的一站式流程。\n整体来说，这是一份极实用的 Midjourney 全功能操作指南，涵盖提示词技巧、参数逻辑、编辑器与参考系统，是小白上手与进阶创作的最佳入门资料。",
+    "collection": "mj-research",
+    "assets": [
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-detail-1.jpg",
+        "bytes": 576233
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-detail-2.jpg",
+        "bytes": 564490
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-detail-3.jpg",
+        "bytes": 487798
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-detail-4.jpg",
+        "bytes": 252490
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-overview-1.jpg",
+        "bytes": 569461
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-overview-2.jpg",
+        "bytes": 533821
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-overview-3.jpg",
+        "bytes": 569826
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-overview-4.jpg",
+        "bytes": 583285
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-overview-5.jpg",
+        "bytes": 531776
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-sprite-0.jpg",
+        "bytes": 1027953
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-sprite-1.jpg",
+        "bytes": 1084384
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-sprite-2.jpg",
+        "bytes": 1073986
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-sprite-3.jpg",
+        "bytes": 1247696
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-sprite-4.jpg",
+        "bytes": 1167634
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy-sprite-5.jpg",
+        "bytes": 1116534
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy.m4a",
+        "bytes": 27322970,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "3333.340363"
+          }
+        }
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy.transcript.json",
+        "bytes": 75368
+      },
+      {
+        "path": "research/mj-research/BV1sS2hBVEPy.transcript.jsonl",
+        "bytes": 72573
+      }
+    ],
+    "sampled_frame_count": 0,
+    "frame_directory": null
+  }
+]

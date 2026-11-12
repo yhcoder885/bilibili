@@ -1,0 +1,10 @@
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.m4a binary
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+# 提示词保持提交时的准确字节。
+*.txt -text
+research/mj-collection-study/text-only-style-test/*.txt whitespace=-blank-at-eof

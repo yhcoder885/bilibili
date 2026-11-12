@@ -1,0 +1,192 @@
+[
+  {
+    "file": "1-1000066297.jpg",
+    "bytes": 92962,
+    "sha256": "76f003297c9a62fb7fc8c45de15b87871263a316d7156635dc79ae8c3a12e0e5",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "2-1000066296.jpg",
+    "bytes": 109054,
+    "sha256": "b1a083898e44a6903cc68bb6660348b75af50ad53d60d8288ffc5190b777f2c3",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "3-1000066295.jpg",
+    "bytes": 82473,
+    "sha256": "468221fb1312a2075c6409c8290bb7fa3b065a44ea0df327739a71ba0f6a7660",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "4-1000066294.jpg",
+    "bytes": 112128,
+    "sha256": "fd21a0f248137c89d6775ee37861de304cfe4fd27cd8e9a7695481a188c2724e",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "5-1000066293.jpg",
+    "bytes": 116742,
+    "sha256": "07b300fe638ac92c6420ad7fe6ad2e72c5b3f868911eade5029bd5835fc7fdeb",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "1-1000066292.jpg",
+    "bytes": 99154,
+    "sha256": "1a506022c983eef6168484ac44fabb34fba8da63d8ca2274082bb67558dbc219",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "2-1000066357.jpg",
+    "bytes": 103869,
+    "sha256": "2a082219596e38a67084e2227959bb9a832da4b751220379be5e5ecacbd839e5",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "3-1000066356.jpg",
+    "bytes": 98379,
+    "sha256": "5123c42fce6e45f89c99d8477cefe330cd0961754017aef1cfb1588fbd6efedc",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "4-1000066355.jpg",
+    "bytes": 75022,
+    "sha256": "231728bdc062af31e90e0caf9f035af1184252e8e59a115757cc4e562b82670e",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  },
+  {
+    "file": "5-1000066353.jpg",
+    "bytes": 84587,
+    "sha256": "a5a7f9d1f46c266287ac60eb90221ec8137b76f62b6b7303ae8180df448fe3ad",
+    "metadata_segments": [
+      {
+        "marker": "0xe0",
+        "length": 14,
+        "prefix": "b'JFIF\\x00\\x01\\x01\\x00\\x00\\x01\\x00\\x01\\x00\\x00'"
+      },
+      {
+        "marker": "0xe2",
+        "length": 470,
+        "prefix": "b'ICC_PROFILE\\x00\\x01\\x01\\x00\\x00\\x01\\xc8\\x00\\x00\\x00\\x00\\x040'"
+      }
+    ],
+    "prompt_signature_matches": [],
+    "trailing_bytes_after_eoi": 0
+  }
+]

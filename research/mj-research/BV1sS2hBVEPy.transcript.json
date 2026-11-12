@@ -1,0 +1,737 @@
+[
+  {
+    "start": 0.0,
+    "end": 16.21,
+    "text": " Hello there, grab a coffee and get cozy as I break down everything you need to know about mid-journey in 2025. My name is Nolan Michaels, I've made over 77,000 images in mid-journey. I think you could argue about what you should learn first so there will be timestamps below in case you want to skip around."
+  },
+  {
+    "start": 16.21,
+    "end": 45.49,
+    "text": " Let's get started right at the beginning. How to sign up. If you go to midjourney.com you'll be greeted with this screen. We can click down here at sign up and for the longest time we only had the option to continue with discord. Now we can sign up with our Google account. This is going to be way easier way cleaner. And for the purpose of this beginner guide we're going to be doing everything through the mid-journey website. I don't think I'll be showing you anything on discord in this video. I hope that's okay with you. Now let's jump to the website and we'll talk about prompting. The mid-journey website will"
+  },
+  {
+    "start": 45.49,
+    "end": 55.54,
+    "text": " open up on the Explore page. This is where you can see everybody's creations from the entire community. The public images that is. We'll get to how you can generate and private a little later on."
+  },
+  {
+    "start": 55.54,
+    "end": 84.82,
+    "text": " But I want you to ignore all of this for now. Right at the top is the prompt box. That's where we're gonna focus. This is where you can type anything into mid-journey and it will create a picture of that for you. And look, I don't think there is any wrong answer when it comes to the best prompting practices, but there are a few tricks you can use to help you generate the best results. And I'm gonna be covering those tricks in this video. The first philosophy I think you should follow is starting small and then elaborating after. Let's just go through an example so I can show you what I mean. Instead of writing a big long prompt,"
+  },
+  {
+    "start": 84.82,
+    "end": 111.92,
+    "text": " all at once, I want you to start as simple as possible. Because we don't really know what mid-journey is going to create, we want to start small and then we can start adding in details after. So I'm going to start really simple. I just want to see a koala. And all I'm going to do is hit enter. Over here on the left side you'll see a little one pop up. This is the create page. If we click on that, it will take us to this page where we can see our images being generated. Every prompt you run mid-journey is going to generate four options for you."
+  },
+  {
+    "start": 111.92,
+    "end": 124.69,
+    "text": " Isn't that amazing? And here we go. We have our four images of a koala. We can click on one of the images, to enlarge it, we'll get a better view of it. From here, we can scroll to see more, or we could use the arrow keys on our keyboard."
+  },
+  {
+    "start": 124.69,
+    "end": 146.85,
+    "text": " If we click in the negative space or on this x here, it'll bring us back to the create page. Now we're going to see my philosophy in action. We started small, we generated a koala, but these pictures are kind of boring, right? So let's start adding some detail. What did I really want to see from the koala? I want to see a koala dress like a gentleman. What do you think it's going to create? Okay."
+  },
+  {
+    "start": 146.85,
+    "end": 156.14,
+    "text": " Now we're getting somewhere. Our qualis look mighty fine in his new outfit. And you see how I didn't have to describe the outfit he was wearing specifically?"
+  },
+  {
+    "start": 156.14,
+    "end": 182.69,
+    "text": " I just needed to provide a general aesthetic dressed like a gentleman and mid-journey will handle the rest. But now that I see these, I think I know what I want next. I want to change the setting. I want to change the background. This is still kind of boring to me. And instead of typing the prompt out again, I can actually scroll over to the right. We can rerun the prompt, but that's not what we want. We actually just want to click on use. That will fill the prompt box with that exact prompt. And now we can make our changes from here."
+  },
+  {
+    "start": 182.69,
+    "end": 192.0,
+    "text": " So I'm going to put a calma after gentlemen, and then I'm going to describe the background. I'm going to say something like the koala is standing outside of a bar."
+  },
+  {
+    "start": 192.0,
+    "end": 221.33,
+    "text": " Now here's another little prompting trick. What did I do here? I referenced the koala again. That's what is known as a callback. Instead of saying the koala dressed like a gentleman, he or she is standing outside of a bar, I'm gonna specifically refer to the koala again. And I'm doing this because the longer your prompt gets, the more mid-journey has a chance to get confused. We want to avoid all possible avenues of that confusion, and we want to be as clear as possible. We're kind of writing it like instructions. A koala dressed like a gentleman,"
+  },
+  {
+    "start": 221.33,
+    "end": 246.74,
+    "text": " the koala is standing outside of a bar. Try to use proper names when you're referring to different subjects in your prompt. And there we go, we have four new options that I'm liking these a lot, but now you'll notice something else that not all four of them are going to match your vision. Like this one right here. Sure, he's standing like away from a bar, but I kind of meant outside, right? And that's when you'll realize that mid-journey is going to give you four options because it's not always sure what exactly you're looking for."
+  },
+  {
+    "start": 246.74,
+    "end": 276.56,
+    "text": " But like this one right here, I think that's a pretty awesome picture. But there's still more we can add to it. I'm thinking there's at least two or three more details of my vision that I haven't seen yet. So again, we can go over here and click on use. That will load up the prompt box and make it easier to make adjustments. I'm gonna try saying something like the Koala is smoking a cigarette on the street. The Koala is standing outside of the bar. Again, I'm using callbacks to our opening statement, the Koala. All right, now we're getting somewhere. I'm not really a fan of one, two, or four."
+  },
+  {
+    "start": 276.56,
+    "end": 300.45,
+    "text": " But number three here, like that is so funny, I like this one a lot. But there's still a little more we can add. I'm gonna add one detail to the street. I'm gonna say smoking a cigarette on a busy street, or maybe a crowded busy street. Maybe that will work. I just kind of want some more action in the scene. And then I'm gonna add sort of an art style or a reference. I'm gonna use one of my favorites, a vintage Polaroid. And look at that, look where we are now."
+  },
+  {
+    "start": 300.45,
+    "end": 320.51,
+    "text": " How awesome is that picture? That one's really cool as well. Oh, actually liked that a lot. And that one's awesome. Ah, they're all great. Mid-Jerini is the best, so much fun to use. And I hope you're understanding why I suggest that you should start small. Instead of writing a long prompt like this all at once, start with the most basic version of your vision. So we'll go from a koala."
+  },
+  {
+    "start": 320.51,
+    "end": 343.39,
+    "text": " to one that's dressed like a gentleman, to one that's standing outside of a bar, then we have him smoking a cigarette, and now we have a vintage polaroid of a Koala dress like a gentleman. The Koala is smoking a cigarette on a crowded busy street, the Koala is standing outside of a bar. Do not get overwhelmed by all the possibilities. You don't have to write long prompts like that right away. Start small and build your way up."
+  },
+  {
+    "start": 343.39,
+    "end": 353.39,
+    "text": " This is a proven technique, it works so well with everyone I've tried it with, and it can really help hone in your vision because it will give you the time to add the details you're looking for. Trust me on that one."
+  },
+  {
+    "start": 353.39,
+    "end": 382.67,
+    "text": " I teach this kind of stuff in my mid-journey beginner course. It will be getting a full update for mid-journey version 7, which is expected to release near the end of January. My course is 25% off until that time, and then the price will be increasing as I film the new material. Check it out if you want a full structured guide through every single feature. I have another prompting trick that you can try that is super simple, but super effective. It is essentially just deciding between what you mentioned first in your prompt, the subject, or the setting. Your choice can make a massive difference."
+  },
+  {
+    "start": 382.67,
+    "end": 408.93,
+    "text": " What you mentioned first in your prompt is what mid-journey is going to emphasize the most in the generation. Let me show you an example. Let's try a guitar strumming under a dimly lit street at night. And before we hit enter, let me show you how you can change the frame size of your generation. We can click on this little settings button over here, and you'll see that we're generating in a square ratio. We can change it to a portrait or a landscape, and we can take this slider right here."
+  },
+  {
+    "start": 408.93,
+    "end": 412.7,
+    "text": " And change it that way. Let's go with a 16 by 9 for now."
+  },
+  {
+    "start": 412.7,
+    "end": 441.34,
+    "text": " You can hit the Enter key or you can click on this little arrow button they added up here. And you'll see that it's generating in this wide frame now. We mentioned the guitarist first, the subject, and I think you're going to notice that in the results. Do you see how they're front and center basically? Watch what happens when we make a slight change to the prompt. We're going to put the subject first. Instead of a guitarist strumming under a dimly lit street at night, we're going with a dimly lit street at night, a guitarist is strumming. And look how different some of the results are."
+  },
+  {
+    "start": 441.34,
+    "end": 464.5,
+    "text": " Sure, number one and number four look kind of similar to the previous attempt, but I'd say two and three are quite different. That's because we put an emphasis on the setting first. When the subject is first, you're going to notice them a lot closer to the camera, usually front and center. Whereas when the setting is first, it's going to take priority, and then your subject can lay anywhere within that frame. Let me show you one more example that will clearly illustrate this idea."
+  },
+  {
+    "start": 464.5,
+    "end": 487.54,
+    "text": " Here we have a person walking in a city park. You'll notice them kind of in the center of the screen, but check out when we put the city park first, a city park with a person walking. Look how much farther back they are, isn't that wild? Essentially the exact same prompt just switching around the subject and the setting. This might not seem like the biggest change, but this is how you can go about re-emphasizing the focus of your generation."
+  },
+  {
+    "start": 487.54,
+    "end": 496.94,
+    "text": " Don't forget about this technique. Now I want to talk to you about parameters. These are things you can add to your prompt to change the results. You can think of them like adding spices to a recipe."
+  },
+  {
+    "start": 496.94,
+    "end": 523.41,
+    "text": " Some salt and a little bit of pepper will change the taste of a dish. And in mid-journey there are a handful of powerful parameters but the first one I think you should know about is called the stylized value. You can think of this parameter as determining the trade-off between beauty and accuracy. The value ranges between zero and 1000. At 1000 we are telling mid-journey we prefer beauty over accuracy. And at zero we are telling the bot we want it to completely focus on our prompt."
+  },
+  {
+    "start": 523.41,
+    "end": 540.98,
+    "text": " and ignore making it pretty. Those are two extreme ends, 0 and 1000. 100 is the default, which means that every time you write a prompt mid-journey is going to use a stylized value of 100. You can increase it for more beauty or decrease it for more accuracy. But again, you have to remember that trade off."
+  },
+  {
+    "start": 540.98,
+    "end": 569.5,
+    "text": " Let me show you. Let's take a look at this prompt here, a children's crayon drawing of an elephant and a penguin near a purple waterfall. This is at Stylized 100. This is the type of look you would get if you ran this prompt yourself. If we lowered the Stylized value to 50, this is the generation we would get. Very similar to the default, I'll give you that. But look what happens when we lower it all the way to zero. You notice how these are kind of ugly? That's because we asked it to follow our prompt exactly. A children's crayon drawing."
+  },
+  {
+    "start": 569.5,
+    "end": 598.45,
+    "text": " And like, that is a child crayon drawing. It's not very good, but that's what happens when we lower that value. Conversely, look at what happens when we raise the stylized value. Here it is at 200, 300, and 400. You'll notice how similar they look, and that's why you should know that raising the stylized value doesn't matter too much. Right around 100 is where you want to be. You could raise it a bit or decrease it a bit without changing the results too much. But again, look what happens as we move towards the other extreme. The beauty side."
+  },
+  {
+    "start": 598.45,
+    "end": 627.76,
+    "text": " Here's 500, 600, 700, but look at 800, 900 and 1,000. We're starting to tell mid-journings to focus way more on beauty than what we wrote in our prompt, which is why it's starting to stray from the prompt in the generation. Like the penguin is starting to turn yellow, there's no elephant in this one, and you'll notice that the pictures are way more beautiful than the lower values. That's really the trade-off. More beauty and less accuracy versus uglier pictures but more accurate. It's a really powerful parameter."
+  },
+  {
+    "start": 627.76,
+    "end": 655.44,
+    "text": " and keep that trade off in mind. Let me show you how you can use this parameter yourself. We can type our prompt and then we can trigger this value with a quick shortcut by typing dash dash s. That stands for the stylized value. And dash dash is one way you can trigger all parameters inside of your prompt. So we could finish this with the value between zero and 1,000. Or we can click on our settings menu over here and you'll see the stylization value right here with a slider that goes up by 50 at a time."
+  },
+  {
+    "start": 655.44,
+    "end": 683.68,
+    "text": " so we could lower it to zero and then hit enter. Here's the dog and cat at stylized 1000 and at zero. Pretty big difference, right? Quite beautiful. Versus not a very good picture at all. The next big parameter that you're going to want to know about is called the chaos parameter. And this one is extra powerful because it determines how much variety you're going to get within your generations. As in, within the grid of images that mid-journey generates for your prompt, you can find it in your settings as well under variety."
+  },
+  {
+    "start": 683.68,
+    "end": 699.02,
+    "text": " High values will produce more unusual and unexpected results, while lower values have more reliable repeatable results. And that's an important distinction because the default value is zero. The mid-jurni team knows that the chaos value is a little too powerful to be left on its own."
+  },
+  {
+    "start": 699.02,
+    "end": 728.34,
+    "text": " but it is something you should be exploring. So if we prompted for a 1990s anime character a futuristic knight in blue armor. This is using an aspect ratio of 2 by 3 with chaos 0, and this is what we might get. Sure there is a bit of variety already within the grid, but they all do kind of look similar, at least these three do with this one being an outlier. We can also type in our prompt dash dash c, that stands for chaos, and then a value between 0 and 100. So watch what happens when we use chaos 3 for this prompt."
+  },
+  {
+    "start": 728.34,
+    "end": 757.55,
+    "text": " We're starting to see that each of the pictures is starting to look a little different from each other. Not a lot of similarities going on and that effect is going to increase as we increase the value. Like here we are at Chaos 6 and I honestly think that this might be even a little too high of a value. Like I think you should stay around between like 2 and 5 if I'm being honest. Of course it's up to you you can explore at your own will. Do not let any of my suggestions hold you back. I'm just telling you for best practices, the higher the Chaos value, the"
+  },
+  {
+    "start": 757.55,
+    "end": 786.77,
+    "text": " less likely you're gonna find what you're looking for. But at the same time you might discover a diamond in the rough, it really is up to you. Because here's chaos 9 and look how cool these are. Like one of these might be what you wanted. I like this one a lot. So maybe chaos 9 is like the upper limit of what I'd suggest. Here it is at 15 and you can see that we're starting to lose a bit of the prompt. I don't think this one here is really blue but I do like number 1 a lot. I think you'll start to understand what I mean when you see chaos 20. Like maybe only 1 and 3 really resemble what we want."
+  },
+  {
+    "start": 786.77,
+    "end": 788.43,
+    "text": " it while 2 and 4."
+  },
+  {
+    "start": 788.43,
+    "end": 817.71,
+    "text": " Not so much. Here you can see chaos 30 and we're starting to lose a bit of what we wanted. Chaos 40 and yeah I don't really think you'd want this. And then take a look at chaos 50. This is the exact same prompt. Remember that. And this is what we're getting like. These are pretty nonsensical. I'll be cool pictures. You're still going to get something cool. But if you want mid journey to follow your prompt, high chaos values, it's not the way to go. And then to emphasize the point here is chaos 100. Maybe it's got the anime look, but this is not a few"
+  },
+  {
+    "start": 817.71,
+    "end": 846.93,
+    "text": " and blue armor. None of these are. Be careful with the chaos value. It's super powerful. I honestly don't recommend going above six, but of course it's up to you. Feel free to explore. You really never know what you're gonna find. And I guess I have to apologize if some of my advice is sort of wishy-washy. Like there are no set rules on how to go about using AI. It's really about exploring at your own pace and using the AI to amplify your imagination. That concept alone means there's nothing written in stone. Please don't let"
+  },
+  {
+    "start": 846.93,
+    "end": 872.69,
+    "text": " anyone ever tell you there's something you have to do. These are all just suggestions, but I do hope they help you out. The next parameter that I think you should be trying is called Style Raw. It's a bit confusing, but it's essentially the exact same thing as the regular mid-journey version, just slightly more boring. It sort of takes your prompts more literally, and that can be really helpful in certain situations. You can find Style Raw in your settings under the model version. We have Mode,"
+  },
+  {
+    "start": 872.69,
+    "end": 900.56,
+    "text": " Standard and raw alternatively you could type dash dash style at the end of your prompt and then the word raw This is going to invoke style raw for your generation and we'll take a look at this example a National Geographic photo of a Jaguar We're using a wide 16 by nine aspect ratio and when you run this with the regular mid-journey algorithm This is what we get number three is a cool picture for sure But then one two and four maybe yeah, these aren't bad, but I don't think they were really what I was hoping for"
+  },
+  {
+    "start": 900.56,
+    "end": 921.14,
+    "text": " Style RAW happens to excel at realistic images because it is more literal. So when you want something photo realistic, that's when I would recommend using Style RAW. Take a look at this. Aren't these way better? Like way more of a national geographic photo? This one number three is pretty similar to the regular version, but how about number two? Look how beautiful that is."
+  },
+  {
+    "start": 921.14,
+    "end": 936.29,
+    "text": " all because of style raw. And don't forget that you can use other parameters in addition to style raw. Like if we wanted more beauty we could raise the stylized value. And if we wanted it even more realistic we could actually lower the stylized value. These kind of combinations can be really powerful."
+  },
+  {
+    "start": 936.29,
+    "end": 965.58,
+    "text": " Don't forget about that. Let me show you another quick example. Take a look at this prompt, a portrait of an ancient queen opulent maximalism style on splash. On the bottom we have regular mid-journey and on the top we have style raw. Looking at the bottom we can see that these are a little more artistic. Like this one especially it looks kind of like a painting. Whereas style raw is literally just a portrait of a queen. I know that number three is similar in both but I think you can tell the differences in the others. Do you sort of see what I mean? That the same prompt can have quite a"
+  },
+  {
+    "start": 965.58,
+    "end": 972.88,
+    "text": " different result depending on if you use style raw or not. Basically, if mid-journey isn't listening to you, please try style raw."
+  },
+  {
+    "start": 972.88,
+    "end": 1002.16,
+    "text": " It can help. The last parameter that I think you should know about right now as a beginner is the seed parameter. And you may have noticed me using this in some previous examples. Basically, every prompt is run from a blueprint and these blueprints are called seeds. So if me and you ran the same prompts with the same seed number, we would come out with the same pictures, most of the time, like 99% of the time, there are some little variations that happen, but don't worry about that for now. Just understand that seeds are your starting blueprint. When you don't specify a number,"
+  },
+  {
+    "start": 1002.16,
+    "end": 1020.24,
+    "text": " is going to choose a random one, and there are over 4 billion seeds. That's why you're never going to see the same image generated twice. The odds are just extraordinary. But again, we can use dash dash seed in our prompt to pick the number for the bot. And why would we want to do this? Well, it's perfect for testing individual words."
+  },
+  {
+    "start": 1020.24,
+    "end": 1042.8,
+    "text": " Let me show you. Let's say we were wondering about different facial expressions in which one we should use in our prompt. We can use seed numbers to test this perfectly, so we could write something like this. I matched the keyboard for some random numbers. It really does not matter. Use your favorite lucky number if you want. But right here, I put a word inside of curly brackets and I started it with a comma. The curly brackets are how you use a feature called permutation."
+  },
+  {
+    "start": 1042.8,
+    "end": 1065.46,
+    "text": " And permutations allow you to write more than one prompt at once. This can save a lot of time. And we write it like this. Curly bracket, comma, a word, close curly bracket. That tells the bot to run this prompt with and without that word. When combined with a specific C-member, this is the most scientific test you can run in mid-journey. It's a super helpful shortcut that's going to save you a lot of time."
+  },
+  {
+    "start": 1065.46,
+    "end": 1094.74,
+    "text": " So it's gonna generate a woman and a happy woman and then we can tell what effect happy has on the generation as you can see the results are quite different this works really well for facial expressions or even colors so this prompt is gonna run a cowboy hat because we have a comma at the start as well as a blue and a pink cowboy hat and you see all of these are super similar that's because of that seed number we locked in the powerful variable we locked in the blueprint and I guess I should just point out that sometimes you might come across"
+  },
+  {
+    "start": 1094.74,
+    "end": 1116.38,
+    "text": " these really long prompts and you're probably not gonna understand why certain words were used. This technique allows you to take certain words and test them individually to figure out what they're really adding to the results. This is a little more scientific, it's a little more advanced, but I do think you should know about it. I hope that makes sense. Now I really want to show you the type of options you have after you find a picture that you love."
+  },
+  {
+    "start": 1116.38,
+    "end": 1145.68,
+    "text": " And the one I really want to stress to you is called variations, specifically strong variation. Let's go back to the vintage Polaroid of a Koala from before. And anytime you hover over a picture, you will see the V-settle and V-strong. When you click that button, mid-journey will generate four new versions of that specific picture. It will be like 96% the same, but still different. You'll notice how it looks really similar, but there are some big differences. In terms of like the clothing, the details are different in each one. And maybe his pose is going to be a little different as well."
+  },
+  {
+    "start": 1145.68,
+    "end": 1164.8,
+    "text": " If you were to click on any picture, you can also find variations here. Like I have very subtle and very strong. If you don't see that, you can click on more options. And it should be here, I would click on vary. And this technique would be known as V-rolling. Hitting variations over and over again in hopes of finding the perfect image. Like I'll hit strong."
+  },
+  {
+    "start": 1164.8,
+    "end": 1177.7,
+    "text": " But then I'll also hit subtle to show you why I don't think you should be using subtle. And for the record, you can click up here on a variation near the title, and you can see the picture it came from. This will allow you to go back to the original."
+  },
+  {
+    "start": 1177.7,
+    "end": 1202.26,
+    "text": " Don't forget about that one. So here are more strong variations from that picture. And like sure, those are all kind of cool. But let me go back to the original and now let me show you subtle variations. DSC, why I don't think you should click on that? Cause like, what is it really doing? I think those changes are a little too subtle for you to ever be happy with the results. But that is subject to change. Maybe the variations will work a little differently in the future."
+  },
+  {
+    "start": 1202.26,
+    "end": 1214.24,
+    "text": " I just want to stress while I have your attention, use strong variation, I think that's your best bet. So one of my philosophy is that you should treat your initial generation as a first draft. And any image that you think has potential?"
+  },
+  {
+    "start": 1214.24,
+    "end": 1233.84,
+    "text": " Click strong variation on it. This is a practical solution when you have something like messed up hands, you're gonna get that a lot with AI. And strong variation is one way to allow mid-journey to course correct itself and alter what went wrong with the first picture. Like here we have a portrait of a woman holding a vase in an art nouveau style. And you can see that her hand is..."
+  },
+  {
+    "start": 1233.84,
+    "end": 1263.46,
+    "text": " kind of messed up, right? Well, by hitting the strong variation button, like I said earlier, we're giving mid-journey a chance to course correct itself. It's gonna change up the image quite a bit, but we're hoping it's gonna fix one specific thing, and we might get results like these. And like this one, I think that is so beautiful. It matches the original style really well, and it fix the hands. Strong variation can be one of your best friends, try to remember that. So we ran through the variation process, and now we found a picture that we love. What can we do with it?"
+  },
+  {
+    "start": 1263.46,
+    "end": 1283.63,
+    "text": " I think you should be looking at the upscale options. This is going to create a larger file size, higher resolution version of that picture. Like they say here, it's ideal for sharing, saving, or printing. Again, if you don't see that here, you would find it under creation actions, more options, and then upscale would be here. Do you want subtle or creative?"
+  },
+  {
+    "start": 1283.63,
+    "end": 1312.91,
+    "text": " I'll show you both. But unfortunately, I don't know if there's a right answer. I mean, you'll see in a second. Settle is going to try and keep the original image as close as possible while creative might take some liberties with that image. The changes are going to be really small, but there still could be changes maybe in terms of color or small details. So depending on how much you care about your original picture is going to determine which upscale you use. I'd say it's about 50 50 on which one works better. Here's subtle and there's creative. That's the original and then look how"
+  },
+  {
+    "start": 1312.91,
+    "end": 1340.64,
+    "text": " close subtle is to it. They're like identical. But maybe you didn't really care and you prefer the look that creative gave it. Like take a look at the smoke, maybe you prefer this smoke more. I really don't know it is completely a personal preference. You're gonna have to play around with both, I think. The next feature I want to show you is probably my favorite thing that mid-journey has to offer and it's called the Remix feature. It is a little hard to explain but Remix is great when you love the style of something but want to change subjects."
+  },
+  {
+    "start": 1340.64,
+    "end": 1346.86,
+    "text": " Let me show you a quick example. Let's actually go back to our anime character here, the futuristic knight in blue armor."
+  },
+  {
+    "start": 1346.86,
+    "end": 1376.14,
+    "text": " You'll see that we have remixed subtle and strong. Again, if you don't see this option here, you can find it under more options. We do not want remixed subtle. It's just not going to work very well. We want remixed strong. And you'll notice that this loads up the prompt box, allowing you to make changes. It says remix right here. And all you want to do or all I suggest you do is change one key thing in the prompt, that being like the color or the subject. In this case, I'm actually going to keep it as a futuristic night. I'm just going to change the color of their armor."
+  },
+  {
+    "start": 1376.14,
+    "end": 1399.02,
+    "text": " instead of blue, I'm gonna write pink. Aren't these so cool? I mean, I like this one a lot, but you'll notice one important thing, it still has chaos 9 in the prompt. I know why I said just change the subject, but you should also remove any chaos values when you're using remix. So let's try that again. We changed this to pink, and now we're gonna remove the chaos parameter, and when I enter, we'll end up with these. Like, whoa."
+  },
+  {
+    "start": 1399.02,
+    "end": 1428.37,
+    "text": " Isn't that so cool? They're not all perfect. I don't think this one really works. Number one, but two, three and four look like they could fit in that same world as the blue night. And that's exactly why this is one of my favorite features. I like to find a style and then use that style across a bunch of different subjects. So I'm actually gonna write a permutation like I showed you earlier. That way we can run a bunch of prompts at once. We'll go curly bracket and then I want to see a green, purple, yellow and then let's try something a little weird. Let's go with like wooden. I wonder"
+  },
+  {
+    "start": 1428.37,
+    "end": 1450.78,
+    "text": " how that'll work out. Close it with a curly bracket and when I hit enter mid-jerny is gonna run four prompts for me. That's just one way to save time so you don't have to go through this and write each one individually. And then there you go. We have our green knight, our purple, yellow, and wooden. It turned out not that bad. And then when you see all of these characters lined up beside each other, I think you can tell exactly why this feature is one of my favorites."
+  },
+  {
+    "start": 1450.78,
+    "end": 1480.59,
+    "text": " Hope you enjoy it. I know I mentioned earlier that you can use variations to clean up something like messed up hands in your images, but there is a more practical way to do it. And that is through the mid-journey editor. If we took our picture here, the portrait of a woman and aren't new Vaux style, we can see that our hand is just, it's not quite right. Over here on the right side is where we have all of our tools. Under more options and then more options, we're going to see the editor button. Now when you try this sometime in the future, I don't know if that button is going to be where it is now."
+  },
+  {
+    "start": 1480.59,
+    "end": 1510.32,
+    "text": " but that's what we're looking for the mid-journey editor. This will bring up a new page with lots of options and it defaults to an eraser so we can click on any part of an image, paint on any part of an image, and generate a new part of the picture. So all I want to do is select the area around her hand and a pro tip is to select a bigger area than you think you need. Don't be too precise, it's not necessary. The bigger the better. We can edit our prompt up here but that's not necessary. We're just trying"
+  },
+  {
+    "start": 1510.32,
+    "end": 1528.98,
+    "text": " to fix her hand when we hit submit mid-journey should know what we were looking for. And then look what we have here. Not the greatest. Not very good at all. But that one's kind of alright. If the first four don't succeed, don't be afraid to try again. But we can also edit other parts of the image. Let's try and give her a different color here."
+  },
+  {
+    "start": 1528.98,
+    "end": 1556.53,
+    "text": " So I'm going to do my best to erase the parts around her hair. And then I am going to edit the prompt. And the way you want to edit your prompt is as follows. You want to rewrite the prompt as if it's describing the new scene that hasn't been generated yet. Instead of just writing blonde hair, we're going to rewrite the scene. We're going to say a woman with blonde hair. We're just going to insert that change into the prompt. I portrait of a woman with blonde hair holding a vase, vase, art nouveau style."
+  },
+  {
+    "start": 1556.53,
+    "end": 1582.26,
+    "text": " And like that should work. I raised her hand as well. Hopefully we get another role at that. Oh, and then look how cool these are. That's amazing. I think that's pretty good too. That might be my favorite. And that one didn't work out very well, but whatever we have, the other options. Look at that. Like, isn't that awesome? Remember that we want to rewrite the prompt. I tell you, that's probably the most important thing when you're using the editor. Re-write the prompt as if you're writing the entire new scene."
+  },
+  {
+    "start": 1582.26,
+    "end": 1598.98,
+    "text": " Let's click back down here and go into the editor again. And what we just did was called in painting. That's where we erase part of the image and we generate something new inside. But you can also do what is known as out painting where we can extend the frame and generate something over here instead."
+  },
+  {
+    "start": 1598.98,
+    "end": 1617.55,
+    "text": " or above. There's quite a lot of options. We can even select the middle of the image and place it somewhere inside of the new frame. In painting inside the image, out painting outside of the original picture. Like we'll hit submit. We can even shrink the picture all the way down, like place it over here on the side, hit submit."
+  },
+  {
+    "start": 1617.55,
+    "end": 1646.93,
+    "text": " and mid-journey is gonna paint in all of this. Now it's probably gonna be weird. Look, I don't know why you'd want to do this, but it's available to you. Have fun. Here are the first examples where we kind of had an even frame around the outside, and these look pretty cool. And then here's what happened when we placed the original down here on the right side. It remade another woman for the rest of the image. And I'll tell you that's because we left this prompt as it's. Like if we went back into the editor and we changed this prompt a bit and we just said like, our new Vostyle."
+  },
+  {
+    "start": 1646.93,
+    "end": 1672.16,
+    "text": " We got rid of portrait of a woman. Now when we try this we might like what we see. Oh man these are cool. I didn't know what it would do, but it sort of made these like collage kind of things. Like there's our original, but it added more characters around in similar frames. That's so awesome. Good job mid-journey. Now let's reset everything and then I want to show you something up here in the top right. This is where you can select pre-made frames so that you don't have to guess on your own."
+  },
+  {
+    "start": 1672.16,
+    "end": 1701.46,
+    "text": " Like if we wanted to extend it wide, we could click 16 by 9 and that will extend it for us to that exact frame size. That's going to save you a lot of trouble. But here's another pro trick for you. When you do this, I suggest you erase the outside of the original picture. This is going to help it flow more smoothly into the new image. I guess I could just show you an example. So we hit submit and then we erase the frame. It's going to do something simple like that. I went a little farther here than normal. I think you could get away with a racing"
+  },
+  {
+    "start": 1701.46,
+    "end": 1716.61,
+    "text": " just a little bit. So here's what it'll look like when we don't erase the side of the frame. I think it's pretty, I'm not gonna lie, I do like those. But take a look at what happens when we do erase the outside. It flows way nicer into the rest of the image. Like these are beautiful."
+  },
+  {
+    "start": 1716.61,
+    "end": 1745.94,
+    "text": " How cool is that? Remember that trick. It's really important when you're trying to expand the frame with the editor. Okay, we made it through like 70% of the main features now. Let's go over how to navigate the website. I do apologize if you think I should have taught this first, but nonetheless, let's go over everything starting with one key question, dark mode or light mode. When you first load up the mid-Journey website, it might look like this very bright and white around the edges. Down here on the left side at the bottom, we can click on this little sun and we can change this to dark"
+  },
+  {
+    "start": 1745.94,
+    "end": 1759.02,
+    "text": " dark mode if that's your preference. Personally, I like the dark mode so I'm gonna leave it like this. And then here we are on the home page, the explore page. We can see all of the different pages we have access to over here on the left side."
+  },
+  {
+    "start": 1759.02,
+    "end": 1788.3,
+    "text": " If I actually zoom out on the website, it will give you a better idea. We can see the names right here. So we have explore, create, edit, personalize, organize, chat, and tasks. Let's stick with explore for now. And this is where we can see all public mid-journey images. By default, it's on random. So you never know what you're going to see when you load up the mid-journey homepage. I think that's kind of cool. Over here on the right side, we can randomize again and keep rolling to see new home pages. And then when you hover over some of these images, you can see a little"
+  },
+  {
+    "start": 1788.3,
+    "end": 1796.37,
+    "text": " button right here. That's the like button. If we click up here on likes, we'll see all of the images we have ever clicked like on."
+  },
+  {
+    "start": 1796.37,
+    "end": 1821.2,
+    "text": " It's like a personal saved images tab just for you. But these were all made by other people. You should know that. If you were to click on the hot tab, you're going to see the images that have received the most likes. So these are basically the most popular mid-journey images at this moment. But we can also see the top images from today. If we click on the side at this little arrow, we can change from the day to the week or even see which images have received the most likes this month."
+  },
+  {
+    "start": 1821.2,
+    "end": 1841.89,
+    "text": " That's pretty cool, right? So this is your Explore page. I personally like to leave it on random because you never know what you're gonna find. Because we can click on these images and see what words were used in the prompt. Black cat smoking cigarette, house in the background, in the forest. We can also see what parameters they used. In this case it was Chaos 30, Styly 750, as well as this profile."
+  },
+  {
+    "start": 1841.89,
+    "end": 1871.28,
+    "text": " We'll get to profiles in a little bit, so that's your explorer page. We already know what the create page is. This is the chronological order of all the images you've created. This edit page is something a little different than the mid-journey editor. It's basically an advanced mid-journey editor. In fact, this page will let you edit any image, whether it was made by mid-journey or not. Super powerful, but because it's so powerful, there are some restrictions at the moment. Right now, you only have access to this if you fall under one of three categories. If you've made over 10,000,"
+  },
+  {
+    "start": 1871.28,
+    "end": 1887.81,
+    "text": " mid-journey images, if you've had a subscription for 12 consecutive months or if you have an annual subscription. Those restrictions are pretty tight at the moment but we don't know how long they will last for. By the time you try this maybe it will be open to everyone. So I'm not going to spend too much time on this but I can still show you around."
+  },
+  {
+    "start": 1887.81,
+    "end": 1917.94,
+    "text": " We can edit an image from a URL or we can upload one from our computer. Let's try this picture of me and then I'll show you one funding that you can do. Let's erase most of everything and then up here in the prompt box we're going to say a man with lots of tattoos. Midjury is getting his four options and I think you can already tell how powerful this is because these do look pretty real. Like that's one of the silliest pictures I've ever seen but"
+  },
+  {
+    "start": 1917.94,
+    "end": 1942.54,
+    "text": " But there you go, that's the mid-journey editor, the advanced editor, I should say. Okay, let's do something new here, we'll get rid of this because I also want to show you this re-texture feature. This is something that should be available to everyone in my opinion because it is a lot of fun to use with your mid-journey images. In fact, let me show you just how to do that. So we'll go to our create page and let's take this picture here. This is a vogue photo shoot of a gothic woman holding a hamster."
+  },
+  {
+    "start": 1942.54,
+    "end": 1962.64,
+    "text": " Okay, we can click on the editor, but then we can see open in full editor. That will bring us to this page. Again, we can do some in-painting, make some changes, that's fine, but let's go to the re-texture feature. And then in the prompt, let's change up the style. Let's go with like a 1990s anime look. I added bold saturated colors, maybe that'll turn out nicely."
+  },
+  {
+    "start": 1962.64,
+    "end": 1983.89,
+    "text": " So, the idea with re-taxturing is that it's gonna keep the shape of the original image but just change the look of it. I hope that makes sense. Like, whoa, you're starting to see this already. So we'll go from our original to these. That's pretty cool. I probably should have kept a hamster in the prom so that it knew she was holding a hamster because without that it's just gonna change it to whatever it wants to."
+  },
+  {
+    "start": 1983.89,
+    "end": 2009.06,
+    "text": " But nonetheless, like these, oh my god, that is so pretty. Look how fun the retexture could be. Again, this is only available to certain people at the moment, but I hope it's available to everybody soon. Okay, let's explore some other options. I'm gonna save personalize for a little bit because there's a lot to go through there. So for now, let's skip down to organize. This is gonna bring up your entire gallery, every picture you've ever made. And there's a few key things that you're gonna wanna know about."
+  },
+  {
+    "start": 2009.06,
+    "end": 2030.86,
+    "text": " First, over here on the right side, I suggest looking through the view options. I think you might want to change the size of all these thumbnails, because right now they're on small, so you can't even really tell what's going on in the picture itself. Medium might be okay, or you might want large. Of course, this will take a lot longer to scroll through all of your images, but it's still important to know about. And you see how these were made in a wide aspect ratio?"
+  },
+  {
+    "start": 2030.86,
+    "end": 2057.14,
+    "text": " We can tell that because we have the layout set to full. If we change it to square, every single image will show up as a square. I don't really recommend that because it can be a little confusing, so I like to stick with full and then maybe medium-sized. The next thing you might want to know about are filters. This is where you can isolate just certain types of images. If you want, you can just show images that you have liked personally, which in my case will just bring up this blue guy because I haven't been liking a lot of images."
+  },
+  {
+    "start": 2057.14,
+    "end": 2084.0,
+    "text": " Although I do recommend that, so let me show you how you can do that. We'll go to our Create page, and then on here, you can click on a picture and click the heart and the top right, that's fine. But what's way easier is right clicking on an image and then clicking like. And you'll see that when we right click, we have all of these other options as well, these quick options, where you can upscale right from here or remix, go to the editor. Another thing you might want to do is click Hide, and that will hide an individual image."
+  },
+  {
+    "start": 2084.0,
+    "end": 2101.78,
+    "text": " This is just a way to clean up your create page, give you some negative space and hide images you really don't want to see. But again, back on the organized page, we can even search by the hidden images. And this one would show up right here. Hiding images is how you delete on the mid-journey website, but you should know that nothing is ever really deleted."
+  },
+  {
+    "start": 2101.78,
+    "end": 2125.52,
+    "text": " You might be a little bummed out about that, but that is how it works at the moment. It's just a philosophy from their team. They don't want anything permanently deleted, but you can hide any picture that you want. We can also filter by just our upscales, and then we can see our koal is up here. You can filter by image size. This could come in handy for sure. Like let's just see portraits, landscapes, or square images. You can even search by version."
+  },
+  {
+    "start": 2125.52,
+    "end": 2133.46,
+    "text": " You want to see some version 3 pictures? A Cyberpunk dog in version 3. This is where mid-Journey started, we've come a long way."
+  },
+  {
+    "start": 2133.46,
+    "end": 2158.91,
+    "text": " You can also filter by published or unpublished. Now this is where I'm going to talk about stealth mode. By default, on your mid-journey plan, everything you create will be public, which means they're all published. If that is not what you're looking for and you want some privacy, you have to pay extra for it. That was important for me, so by default, everything I create is private. It's created in stealth mode. And then if I want, I can go into an image and I can publish it."
+  },
+  {
+    "start": 2158.91,
+    "end": 2185.63,
+    "text": " Meaning that it's public. We can see that stealth image generation is only available on the pro plan which is 48 bucks a month if you buy the annual plan or $60 a month if you purchase monthly. Look, that's a lot of money but that's the price of privacy with mid-journey. It's just one of their philosophies they want an open community but they understand that some people want privacy so you have the opportunity to pay for it. I know that might rub you the wrong way but I have to let you know that's just how it works right now."
+  },
+  {
+    "start": 2185.63,
+    "end": 2214.93,
+    "text": " And like you'll see over here on the right side, I'm randomly all the way down here on the scroll bar back in June of 2023. I think that's the last time I made some version three images. And that's because we filtered by version three recently. So you'll notice on this scroll bar, it actually goes and chronological order. All of the days you've ever made images on, you can find them here. So if we wanted to see what I made on May 27th, we can click on that and we can see these beautiful suits. Pretty cool, right? Obviously we want to go back to the top. And now I want to show you folders."
+  },
+  {
+    "start": 2214.93,
+    "end": 2226.14,
+    "text": " These folders will give you a chance to organize your images a little bit. That's actually create a new folder. And then we can see here. What do we want to call this one? You know, let's go with cool. Something really simple, all right?"
+  },
+  {
+    "start": 2226.14,
+    "end": 2249.63,
+    "text": " and let's hit create folder. So our cool folder is here and then we can select any image and we can simply drag it into the folder and there it is. Now what I should really tell you about is how to select more than one image. You can click anywhere in the negative space and drag across multiple images but the other thing you should know about is the shift key. This will allow you to click multiple images one after the other. We can also hold shift"
+  },
+  {
+    "start": 2249.63,
+    "end": 2261.39,
+    "text": " and drag across multiple images. And then now that all of these are selected, we can slide them over into the cool folder. Pretty easy, right? And then let's create another one. In this one, I'm gonna call Knight."
+  },
+  {
+    "start": 2261.39,
+    "end": 2290.67,
+    "text": " And now I want to show you what a smart folder can do. We're going to click this little check mark. And then we can enter keywords. And anytime we have used those words in our prompt mid journey is going to fill this folder with those images. This is pretty amazing. So for the night, we're obviously just going to do night. Oh, we might also add medieval here. Just make sure any words you add are separated by commas. So when we hit create folder and then we click on night, we'll see here that it's a smart folder. And it's filled with every time we've ever used night in our prompt. This is going to go back"
+  },
+  {
+    "start": 2290.67,
+    "end": 2317.06,
+    "text": " a while, all the way to August of 2023. Isn't that awesome? Smart folders are super powerful. Don't forget about that one. Before we move on, I also want to show you that you can search through your entire gallery right here. So maybe we just want to see nights. Like that's pretty cool. And again, then you can scroll through and see every time you've created a night. You can create a smart folder, but searching through images is probably going to be a lot easier. Speaking of search though, let me go back to the Explorer page to show you something."
+  },
+  {
+    "start": 2317.06,
+    "end": 2345.2,
+    "text": " On the Organize page it goes through all of your images, but on the Explore page it will go through the entire community. So if we type Knight up here we'll see every image created by the community that has the word Knight in it. Isn't that awesome? But then let's say we find one specific picture that we really like. Like maybe this one here, it's a nice painted picture of that Knight. We can actually click on this little search icon up here to go one layer deeper. If we click on this, we'll now see every image that resembles that particular picture, which is gonna be like a painterly Knight"
+  },
+  {
+    "start": 2345.2,
+    "end": 2374.48,
+    "text": " in a field of flowers. Isn't that wild? I know that's a little niche, a little advanced, but pretty powerful and maybe you'd want to know about it. And then when you're on your create page, the search feature will again take you through all of your images. I know I'm teasing you a little, but we're going to save profiles again for a little bit because that's part of personalization. So let's go back over here on the left side and let's click on chat. These are public creation spaces where you can create with other members of the community. Like here's a daily theme room. You can generate images and see what people are"
+  },
+  {
+    "start": 2374.48,
+    "end": 2403.7,
+    "text": " creating live as well as talk to each other on the right side here in the chat. You can create a private room that has like a special invitation code or maybe it's like a password that you have to enter. Yes, you have to use a password for a private room, but that way you can create with your friends. You can even have a voice chat, I guess. I got pretty cool. I personally don't spend too much time here, but I know some people do. And now I want to show you what the task page has for you. You're going to see quite a few different options and this is a place where they offer rewards in terms of fast hours."
+  },
+  {
+    "start": 2403.7,
+    "end": 2432.91,
+    "text": " They'll do this a couple of times here. They'll offer these really long surveys to gather data on the community and they'll provide you with fast hours as a reward. But then there's also this community feature where you can help rate ideas and help them prioritize. So you'll see that they give you five different options and then you have to rank the importance of these features. Like tutorials, you'll give that a few points and you have 25 points to assign across each idea. Create an educational discount program. Like that's pretty cool. High as possible video generation quality and"
+  },
+  {
+    "start": 2432.91,
+    "end": 2434.21,
+    "text": " Proving coherence."
+  },
+  {
+    "start": 2434.21,
+    "end": 2463.5,
+    "text": " better visualization for variation jobs and what you're doing with these points is determining how important each idea is in relation to the other ideas presented. If you do this enough times, they'll get a good idea of what the community wants. And we can see that on the leaderboard. Right now, a detailed character creator is the number one requested feature. You can also submit ideas over here on the left side. Pretty cool. And another thing that is kind of cool that maybe you should know about is you can help curate the community front page, the explore page. This is going to give you a bunch of options."
+  },
+  {
+    "start": 2463.5,
+    "end": 2485.55,
+    "text": " I guess there's 12 images here and you have to select which one you think should show up on the front page. This can be kind of tough to choose from, right? Like maybe I'd go with this one and if you happen to really like an image you can hold control or command on your keyboard and click on it. That will open it in a new tab and you can see what prompt we used to create the picture. So if you do that enough and you're in the top 2,000 people who do that over a single day,"
+  },
+  {
+    "start": 2485.55,
+    "end": 2507.98,
+    "text": " You will earn 1 free fast hour. That's 60 GPU minutes, which is about 60 fast generations. It's a good win-win reward system. Alright, I know the first thing we covered in this video was prompting, and the different ways you can use words to generate specific results. But with min journey, you can also prompt with pictures. And that's what we're going to be talking about next. Let's go to the Explore page, and then watch what we can do."
+  },
+  {
+    "start": 2507.98,
+    "end": 2537.3,
+    "text": " we can click on any picture and drag it into the prompt box. By default, this will add it as an image prompt. You'll see here that we have some other options, but we'll get to those in a bit. Right now, I want to show you how image prompting works. It's a little tricky to understand. It's best just to show you some examples. So if we prompted for a car, mid journey is going to take this image and this word to create the final result. My guess is that we'll get a translucent car on a pink background. What do you think? Like, yes, something like that."
+  },
+  {
+    "start": 2537.3,
+    "end": 2561.9,
+    "text": " Image prompting can be a little weird for sure as you can tell by this. It's basically like addition or the two parts of a sandwich. Peanut butter and jelly. Your picture plus your prompt is going to equal the result. And because it works like that, it's not very scientific. I don't really recommend image prompting too often, but it is cool. It can generate some really interesting results. A picture like this, all you needed to do was add this image plus the words a car."
+  },
+  {
+    "start": 2561.9,
+    "end": 2574.86,
+    "text": " But while we're on the subject of image prompting, there is one parameter you might want to try. And that is image weight. So let's add this image back to the prompts. We'll type a car and then check this out. I'm going to add dash dash I W."
+  },
+  {
+    "start": 2574.86,
+    "end": 2599.22,
+    "text": " That stands for image weight and then we can use a value between 0 and 3. 0 would mean there's no influence so we don't want that, and 1 is the default. I'll show you what 2 and 3 might look like. I'll be honest, I don't think you want an image weight of 3 because this will put the maximum influence on the picture rather than the words. And we're basically just going to get the exact same picture we started with. You're not going to see a car. Even an image weight of 2 might be a little too strong."
+  },
+  {
+    "start": 2599.22,
+    "end": 2628.5,
+    "text": " So you know what, why don't we change it to something like 1.5? And there you go, these are a little nicer. Definitely not two or three, but one's not bad and four is kind of cool as well. Maybe you'd even want to lower the image weight just a bit more. Like 1.3, 1.4, feel free to experiment. So when you're on the Explorer page and you want to use one of these images, again, you can click and drag, but you can also use this button right here. This will add that image to the prompt. Let's say we find another picture we want to add, like maybe this woman right here, we could click on it, and then down here at the"
+  },
+  {
+    "start": 2628.5,
+    "end": 2646.59,
+    "text": " bottom we can see used. We can use the image, the style or the prompt. We'll get to the style in a bit, but right now we could just click on image, and that will add it to the prompt as well. For image prompting, you actually don't need to include any words, which is kind of cool. But the other thing you should know is that you can add as many images as you want. I don't know if there's a limit."
+  },
+  {
+    "start": 2646.59,
+    "end": 2675.95,
+    "text": " So we'll just drag a bunch. And I don't know if I mentioned this earlier in the video, but this is like one of the most important workflows ever. If you hit the up arrow on your keyboard, it will reload the last prompt for you. Again, if I hadn't mentioned that already, I apologize. That's really important to know it's gonna save you a ton of time. So here's our woman plus the umbrella. And that's a pretty standard generation, right? And then here's the mix of the five different pictures. You really never know what you're gonna find. You can also add different parameters to your image prompts like stylized"
+  },
+  {
+    "start": 2675.95,
+    "end": 2705.22,
+    "text": " chaos style raw, everything goes there is a lot to explore. The next thing I want to show you is how you can put an image in your prompt and use it as a style reference. Like take this image of the umbrella. If you look closely, it's actually sort of like hand drawn in a way, maybe like pencil crayon ish. So if we put this picture in the prompt and then click this middle button right here, that's going to add it as a style reference. And then in the prompt, we can write anything we want. Like let's try a car, a woman, and"
+  },
+  {
+    "start": 2705.22,
+    "end": 2726.86,
+    "text": " a sunset. Mid-journey is going to use that picture in the prompt but it's going to be more like multiple-cation rather than addition. You can expect to see the same colors and style of creation but not necessarily an umbrella. I hope that makes sense. Like take a look at these. Aren't those so cool? Oh, I just got goosebumps. So beautiful. And if we look closely we can see that this image is sort of hand-drawn in the same way as the umbrella."
+  },
+  {
+    "start": 2726.86,
+    "end": 2746.13,
+    "text": " You see what I mean? And it's the same for every subject. Style reference is super powerful. This is a great way to create consistency across multiple generations. You're probably going to use this a lot. And the parameter that goes with style reference is called style weight dash dash s w. And then you can input a value between zero and 1000."
+  },
+  {
+    "start": 2746.13,
+    "end": 2762.43,
+    "text": " 100 is the default. So if you wanted a little less influence of the picture you could lower the style weight maybe around 50 you don't need to go all the way to zero and if you wanted more influence maximum influence you could raise the value all the way up to 1000. Here's the car at style weight of 50."
+  },
+  {
+    "start": 2762.43,
+    "end": 2786.86,
+    "text": " And as you can see, it's still blue, it's still yellow, it's following the same color palette, and it still has basically that same hand drawn look. Here's 500 and here's 1000, the maximum influence. And I think you can tell that the image might be having a little too much influence, because these pictures are not that good looking. We might be putting too much emphasis in one place. The default is the default for a reason. I'd recommend leaving it around 100 or even lowering it."
+  },
+  {
+    "start": 2786.86,
+    "end": 2805.81,
+    "text": " Like that's a beautiful picture. Style weight of 50. Again, you're gonna have to mix and match play around with the different values. You never know what you're gonna find. And I have to remind you, you can use every parameter with style reference. Style raw, style eyes, chaos. AI is capable of a lot of things. There is a lot to play around with. Like we'll put this here."
+  },
+  {
+    "start": 2805.81,
+    "end": 2835.09,
+    "text": " We'll go to the Explorer page. Let's take this really modern day clean lighting picture and we'll put in the prompt box. We're going to choose style reference for both of them. And then we can put, let's go with a lightning storm. Right now, there is no way to determine the strength of each picture. It's just going to be 50 50 as a long time mid journey user. That is something we're definitely hoping for because you can adjust those values on Discord. Since we're just focusing on the website right now, there is no way to change the influence. And look at these. That's pretty cool. We're getting like a realistic picture with that blue tail."
+  },
+  {
+    "start": 2835.09,
+    "end": 2839.98,
+    "text": " Oh, that's awesome. And then maybe this is on the other side where we're getting more of a stylized drawing."
+  },
+  {
+    "start": 2839.98,
+    "end": 2869.26,
+    "text": " While we're here, I want to show you something. If you hold shift on your keyboard, you can actually select more than one of these options. So we can have both images as both an image prompt and a style reference. We're going to get to this third option in a second. And what do you think? Again, there are a lot of ways to create really unique images. All right, let's get to maybe the most fun feature of all. And that is character reference full disclosure. It does not work well with real pictures as in your face. It's just a limitation of the system. It works better with mid journey images, but they're hoping to"
+  },
+  {
+    "start": 2869.26,
+    "end": 2898.48,
+    "text": " improve that in the future. So as of now January 2025, you're only going to want to use this with mid-journey pictures. If you click this button next to your prompt box, you can see all of the images you've ever uploaded to mid-journey. You could drag a file onto here or choose one from your computer. I'm going to add this picture to the prompts and then I'm going to select Character Reference, this button right here. And then we can type a prompt and this character will show up. So let's try something like a woman in a chic fashionista outfit. But watch what happens. It didn't work out."
+  },
+  {
+    "start": 2898.48,
+    "end": 2927.7,
+    "text": " very well. She's still wearing that gray sweater from the original picture. I mean it is her it is the character but that's not what we wanted so we have to use another parameter. Let's use this prompt again and then we're gonna use the character weight parameter dash dash CW. This has a value range between 0 and 100 with 100 being the default and when it's at 100 it's gonna take everything it knows about the character including the clothing and hair but because the system's not the greatest at the moment it doesn't do a very good job so I suggest low"
+  },
+  {
+    "start": 2927.7,
+    "end": 2948.06,
+    "text": " that character weight all the way to zero. I mean maybe you can get away with 10, 15, 20 but I personally like going to zero and when it's at zero it's only gonna focus on their face and now watch what happens. We're going to see our character in the different outfits. How cool is that? Character weight, remember it, it's super powerful. Like isn't that awesome? I mean her hands are kind of weird but..."
+  },
+  {
+    "start": 2948.06,
+    "end": 2974.59,
+    "text": " I think you know what I mean. Character reference also doesn't work very well with like cartoon characters at the moment, but it does a pretty good job with humans. Again, mid-journey made humans. It's not gonna work if you upload your own face. And now that I showed you the three references, the image prompt, the style reference, and the character reference, I wanna show you the triple-triple. It's just like a little fun technique I like to use sometimes to create the most unique pictures possible. Let's go back to the Explorer page because why not? We'll throw this person up there."
+  },
+  {
+    "start": 2974.59,
+    "end": 3000.9,
+    "text": " Let's use the cats. And yeah, let's use this cartoon. I think that could be cool. We're gonna hold Shift and select all of the references. This is a triple triple. Three pictures with three references each. And then you have to write something silly in the prompt. It doesn't have to be anything, nothing specific. I like to go with just, yeah. It needs something. And then there is no way to know what mid-journey is gonna come up with. I promise you that. Okay, these are actually kind of gorgeous. I think I like that one."
+  },
+  {
+    "start": 3000.9,
+    "end": 3029.09,
+    "text": " Ooh, maybe this one too, that cat's pretty cool. It is now time to get to Mid-Journey's most powerful feature, Personalization. This is your chance to modify the behavior of the bot to give you exactly what you're looking for. We can find it over here on the left side under Personalize. And you'll be presented with two options. You can create a standard profile or you can create a mood board. Let's go over the mood board first because I think that's what you'll want to know about the most. We can make a collection of images to show Mid-Journey exactly what we're looking for. And I've made"
+  },
+  {
+    "start": 3029.09,
+    "end": 3058.38,
+    "text": " All of these they are available to purchase but you can get them at no extra charge if you join the future tech academy my community on the school platform So I've created this specific mood board called unsplash and it's got all of these looks inside It's about 20 images and mid-journey is gonna take the average of all of those pictures when it's generating something new so here we can go to copy code and then we can write our prompt Don't worry about this for now. It's gonna shorten to a smaller code after let's just go with a turtle and we can see how this turtle"
+  },
+  {
+    "start": 3058.38,
+    "end": 3087.6,
+    "text": " was generated in that style from the mood board. We didn't have to say anything else. You didn't have to describe the look. You just needed a predetermined board with similar styles. Isn't that awesome? And if we look over here, we have the mood board unsplash if we were to click on this. It will bring up this specific code. So that is my gift to you. If you want this exact look, you can use that code in your prompt and it's triggered by dash dash profile first. Now to do this yourself, you can click this button right here, create mood board. Then we have the chance to add images from our computer."
+  },
+  {
+    "start": 3087.6,
+    "end": 3107.18,
+    "text": " from around the internet or from our mid-journey gallery. If you click the gallery, it will take you to your organization page where you can then search through your images at the top here. Actually, you remember this style reference from before the blue and yellow umbrella? Why don't we use that? Let's make a mood board out of this. So we'll just select a bunch of the images. We'll call this."
+  },
+  {
+    "start": 3107.18,
+    "end": 3136.53,
+    "text": " blue and yellow. And now instead of needing that style reference code, we have a mood board for it. Literally all we need to do is hit copy code, and then we can write stuff in the prompt. Let's go with a car, an alien, a woman. Isn't that wild? Isn't that amazing? Sure, style references are really cool in their own right, but so are mood boards. Like this might be a way easier workflow for you. It saves nicely on that personalization page. It's really easy to find again, and it's really easy to share. We'll just click on here, and here's the profile."
+  },
+  {
+    "start": 3136.53,
+    "end": 3153.46,
+    "text": " If you want to get back to that mood board you can notice this little arrow right here and that will take us to the board and we made that with only seven images like do you see how powerful that is and then what's really cool is if we go to the personalized page we can see our blue and yellow board right here and we can actually just click on view creation"
+  },
+  {
+    "start": 3153.46,
+    "end": 3169.49,
+    "text": " And that will show us everything we've made with that specific mood board. And then another really cool feature is that if we were to make more images like let's say a dog, they'll show up right here so you can basically create within the mood board itself. I think that's pretty great. Let's take a look at another board."
+  },
+  {
+    "start": 3169.49,
+    "end": 3198.78,
+    "text": " Let me show you this pop art cartoon look. I think this is pretty intense. And now I want to tell you about the parameter that will help with your personalization. This might get a little confusing, but it is the stylized value we learned about that earlier. Dash dash S when personalization is on when you're using a profile stylized controls the influence. 100 is the default. It goes all the way to 1000. I'll show you what that looks like. So here we have the default and alien on that mood board. And like these pictures are so cool. I'm just going to favorite this one now so I don't forget about it."
+  },
+  {
+    "start": 3198.78,
+    "end": 3211.06,
+    "text": " And then here's what happens when we lower the stylized value a little bit. I think you can notice it's just slightly different. Meanwhile, here's what happens when we raise the stylized value. The mood board becomes more important and everything gets a little more bold."
+  },
+  {
+    "start": 3211.06,
+    "end": 3232.48,
+    "text": " So if you create a mood board but you're not really feeling the results, consider raising the stylized value to give more influence to the mood board. That's just one little trick you're going to want to know about. And every other parameter also works. Chaos style, Ra. I've said it before I'll say it again, there are lots of options to go through. Back on the personalization page we can also create a standard profile."
+  },
+  {
+    "start": 3232.48,
+    "end": 3261.78,
+    "text": " This is sort of like a mini game that you get to play and you get rewards for it. So what it's asking you to do is to select between the left or the right, which image do you like more? Now, I want to stress, don't worry if you don't like either of them, just choose one. Choose the picture you like more. If you do this enough times, mid-journey is gonna learn what you like, it's pretty sophisticated, and you're able to create custom profiles this way. You actually only need 40 to unlock your first code, even though more rankings will help mid-journey hone in on your style. Like I'll choose this one."
+  },
+  {
+    "start": 3261.78,
+    "end": 3272.43,
+    "text": " And then I like this one we'll go with that so you do that 40 times and you'll get your own code for my global profile I've actually ranked 10,019 pairs of images 10,020"
+  },
+  {
+    "start": 3272.43,
+    "end": 3293.79,
+    "text": " So if I were to use my global profile, it's going to show up like this, but again, it will shorten in a minute. And then we say, a cat and a dog on a cute date, my global profile at the moment is this code right here. And this is the type of style it creates. I think this is very strange number one because it doesn't look like the other ones. Even though I like this a lot based on what I know about my profile, I would expect this cartoony look to show up."
+  },
+  {
+    "start": 3293.79,
+    "end": 3309.36,
+    "text": " So that is kinda strange, and maybe that's why I don't recommend the standard profile creation. I think mood boards are the much better option. Lastly, I want to introduce you to Patchwork. This is Mid-Journey's Experimental Storytelling feature. It's a bit of a world-building tool, and I want to stress that it is experimental."
+  },
+  {
+    "start": 3309.36,
+    "end": 3333.34,
+    "text": " You can create directly on this infinite canvas, then you can generate plot points, characters, settings, items that they'll use in their world. It integrates large language models to help you write your story. It can be a lot of fun. This is a really cool feature, but there's a lot to go over and I've actually already created a deep dive. So if you're interested in learning more, you should watch this video now. I hope you're doing well. Take care. And I'll see you next time. Peace."
+  }
+]

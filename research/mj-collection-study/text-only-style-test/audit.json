@@ -1,0 +1,59 @@
+{
+  "images": [
+    {
+      "file": "01-v1-academy.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2440390,
+      "sha256": "af62b3c0e3f95a17ad319a04dcdee73f90a3ba6f219a42b1a572a047b3462a44"
+    },
+    {
+      "file": "02-v2-academy.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2450894,
+      "sha256": "b5bb220cf21674c9cc3d9ae9b27735d00d10d5ffedc300558227d84cca22a7b2"
+    },
+    {
+      "file": "03-v2-group.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3027881,
+      "sha256": "4b4f5c783d9325f7f9ac31df814e598a2caceb7c837314b6cafc1615bfd0f4e2"
+    },
+    {
+      "file": "04-v2-architecture.png",
+      "width": 1052,
+      "height": 1495,
+      "bytes": 2462431,
+      "sha256": "7bdd102091acbaff70900cf60829b6dcca29190c34e613fefd11c6b327abe244"
+    },
+    {
+      "file": "05-v3-group.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2641442,
+      "sha256": "6bdf7649ce2902655285c49c3ef598b84312f08195db816acf63d5f41aec9e1d"
+    },
+    {
+      "file": "06-v3-academy.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2274283,
+      "sha256": "6383d63137883cb6502fc739880651e6e492e52874115bb5a6cd0203d3c13103"
+    },
+    {
+      "file": "07-v3-academy-repeat.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2281378,
+      "sha256": "ead13cbb409df40a73f1bff3f2470107cd0a2e3e0b2c15415b5089c3247b7900"
+    }
+  ],
+  "repeat_prompts_identical": true,
+  "repeat_prompt_sha256": "4e8d4aa8f7e6b88ed38222dfe5763685d33957b342c74cab1ab1ed1ec4ff6033",
+  "repeat_images_identical": false,
+  "image_references_submitted": false,
+  "model_version": "not exposed by tool",
+  "seed": "not exposed by tool"
+}

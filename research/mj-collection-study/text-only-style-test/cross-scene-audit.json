@@ -1,0 +1,58 @@
+{
+  "trials": [
+    {
+      "number": "12",
+      "image": "12-v7-rain-night.png",
+      "prompt": "12-prompt-v7-rain-night.txt",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2041276,
+      "sha256": "1edecdd44ebeef0328c4076ba76a11aec673b80da92c2d3a49d001af926ce0b4",
+      "style_core_sha256": "2cd0302a92346355e995955ead5f6dd8043e0d7ca9d7b1499e3ecbecf4f8a299"
+    },
+    {
+      "number": "13",
+      "image": "13-v7-snow-action.png",
+      "prompt": "13-prompt-v7-snow-action.txt",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2077871,
+      "sha256": "42bb6a15ae27b92095ae0e0145e8b5f8715c2c53d5f6daab8ddf73809290803e",
+      "style_core_sha256": "2cd0302a92346355e995955ead5f6dd8043e0d7ca9d7b1499e3ecbecf4f8a299"
+    },
+    {
+      "number": "14",
+      "image": "14-v7-face-closeup.png",
+      "prompt": "14-prompt-v7-face-closeup.txt",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 2069338,
+      "sha256": "b914e3b2baa85985605a250f7eb7941a8e051b3e9721978ad95b114883acf848",
+      "style_core_sha256": "2cd0302a92346355e995955ead5f6dd8043e0d7ca9d7b1499e3ecbecf4f8a299"
+    },
+    {
+      "number": "15",
+      "image": "15-v7-empty-observatory.png",
+      "prompt": "15-prompt-v7-empty-observatory.txt",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2258174,
+      "sha256": "d65bab2564a8e4bbb74503134804c435169f51d6302ad0fb386599baef266113",
+      "style_core_sha256": "2cd0302a92346355e995955ead5f6dd8043e0d7ca9d7b1499e3ecbecf4f8a299"
+    },
+    {
+      "number": "16",
+      "image": "16-v7-younger-closeup.png",
+      "prompt": "16-prompt-v7-younger-closeup.txt",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 2127277,
+      "sha256": "3d3e3aa4997128d0c0070e6aef6fbc5ccef31d77f61212c3af6f48a839c0a55f",
+      "style_core_sha256": "2cd0302a92346355e995955ead5f6dd8043e0d7ca9d7b1499e3ecbecf4f8a299"
+    }
+  ],
+  "identical_style_core": true,
+  "image_references_passed": false,
+  "postprocessing": false,
+  "seed_control_available": false
+}
