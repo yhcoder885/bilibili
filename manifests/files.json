@@ -13,13 +13,13 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 3173,
-      "sha256": "2cf0770f4f6a7d018e966b75892c7add2594c4965eafca50ac16b421434071d0"
+      "bytes": 3301,
+      "sha256": "d1790bb411e0ec6f887c98ccf170b23fc18749e6af06f6b6daeff2a4a5703cf9"
     },
     {
       "path": "README.md",
-      "bytes": 3039,
-      "sha256": "d94c91422dafa98db186862a5624cf8e576311934e617bafd917cf1194968977"
+      "bytes": 3171,
+      "sha256": "7824b2f3cdff5bdd463e629d8bfa6e14455e6b8c6a6e94a6803b475e7cd3b1ff"
     },
     {
       "path": "docs/EXPERIMENTS.md",
@@ -28,8 +28,8 @@
     },
     {
       "path": "docs/HANDOFF.md",
-      "bytes": 7527,
-      "sha256": "e9db456e559601530fbb8da123b5fc2b23685455b57c5b6c79be3d05b1239bd5"
+      "bytes": 7661,
+      "sha256": "3415c615ec015e6de88976bdff5a78cab91ecb1e7614f90f9ac7e6b6ea6880fe"
     },
     {
       "path": "docs/PLATFORM_NOTES.md",

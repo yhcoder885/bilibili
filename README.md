@@ -2,6 +2,8 @@
 
 本仓库保存 B 站审美研究、原始 PNG 核验和 20 次纯文字生图试验。**目标风格尚未复现成功，用户没有认可最终方案。**
 
+交接专用分支：`style-handoff`。后续研究资料保存在这个分支。
+
 ## 新对话从这里开始
 
 1. 阅读 [全面交接](docs/HANDOFF.md)：目标、用户约束、进展、失败结论及下一步。
@@ -26,7 +28,7 @@
 
 ## 验证与接续
 
-已有旧检出的任务，应先检查工作区是否有未提交修改，再 `git fetch origin` 并安全合入 `origin/main` 的新提交；不要为读取交接强制重置别的工作。新克隆可直接读 `AGENTS.md` 和 `docs/HANDOFF.md`。
+已有旧检出的任务，应先检查工作区是否有未提交修改，再 `git fetch origin` 并切换到跟踪 `origin/style-handoff` 的分支；不要为读取交接强制重置别的工作。新克隆可直接指定 `--branch style-handoff`，然后读 `AGENTS.md` 和 `docs/HANDOFF.md`。
 
 在仓库根目录运行：
 
