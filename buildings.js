@@ -14,13 +14,13 @@
   const darkRust = '#754a38';
   const moss = ['#465443', '#59694b', '#74805a', '#879064'];
   const types = {
-    station:    { size: [151, 125], anchor: [78, 87], floor: [77, 49], paint: station },
-    tower:      { size: [88, 135], anchor: [42, 111], floor: [37, 34], paint: tower },
-    greenhouse: { size: [114, 84], anchor: [55, 53], floor: [62, 39], paint: greenhouse },
-    depot:      { size: [128, 106], anchor: [64, 72], floor: [74, 39], paint: depot },
+    station:    { size: [169, 156], anchor: [84, 118], floor: [77, 49], paint: station },
+    tower:      { size: [98, 154], anchor: [47, 129], floor: [37, 34], paint: tower },
+    greenhouse: { size: [114, 95], anchor: [55, 64], floor: [62, 39], paint: greenhouse },
+    depot:      { size: [156, 116], anchor: [80, 81], floor: [74, 39], paint: depot },
     relay:      { size: [100, 120], anchor: [50, 92], floor: [49, 36], paint: relay },
-    sluice:     { size: [126, 93], anchor: [61, 58], floor: [66, 47], paint: sluice },
-    cabin:      { size: [92, 86], anchor: [46, 58], floor: [43, 32], paint: cabin }
+    sluice:     { size: [126, 104], anchor: [61, 69], floor: [66, 47], paint: sluice },
+    cabin:      { size: [102, 91], anchor: [52, 63], floor: [43, 32], paint: cabin }
   };
 
   // Scanline fills and Bresenham strokes keep diagonal edges completely unfiltered.
@@ -219,9 +219,16 @@
     f.box(0,22,u,5,'#535f4e');s.box(0,22,v,5,'#414f43');
     for(let x=0;x<u;x+=19){ f.box(x,0,2.5,28,'#58634f');f.ln(x,2,x,22,'#8c9273');}
     // A worn stencil and glass workshop bays fill the long street facade.
-    mark(f,'07',3,6,2.6,2.9,'#c3bd94');
-    f.box(4,15,4,1,'#81876d'); f.box(16,9,2,1,'#7a8269');
-    windowUnit(f,25,5,17,11); windowUnit(f,46,5,12,11);door(f,62,7,10,21);
+    f.shape([[1,2],[20,2],[22,5],[22,23],[3,23],[1,21]],'#eadbb4');
+    mark(f,'07',3,5,2.5,3.0,'#7d4d3e');
+    f.ln(3,21,20,21,'#a87d56');f.box(7,13,2,1,'#d2b788');
+    windowUnit(f,25,4,33,13);
+    for(let i=0;i<5;i++){
+      const x=27+i*6;
+      f.shape([[x,6],[x+4,6],[x,10]],'#ead3a0');
+      f.ln(x+4,5,x+4,16,deep);
+    }
+    door(f,62,7,10,21);
     f.box(24,19,19,2,soot); f.ln(25,19,42,19,patina);
     for(let x=26;x<41;x+=4)f.ln(x,21,x,24,deep);
     f.box(61,4,13,2,deep);f.box(64,3,5,2,'#bf9b62');f.box(65,3,3,1,'#edc77a');
@@ -240,6 +247,15 @@
     const reds=['#6d4938','#946047','#a96d49','#b77b54','#d09563'];
     roofPanels(g,roof,u+6,v/2+3,reds,85);
     roof.ln(0,0,u+6,0,'#e0ac79',2);
+    // An old flood-service plate: the crest is cut through the vermilion roof ink.
+    const crest=[[19,24],[24,21],[28,17],[31,12],[35,9],[40,9],[44,12],[45,15],
+      [41,12],[39,12],[41,15],[38,14],[38,17],[35,15],[32,17],[30,21],
+      [34,20],[38,17],[35,22],[30,25]];
+    roof.shape(crest.map(([a,b])=>[a+1,b+1]),'#313e45');
+    roof.shape(crest,'#f5e9c4');
+    roof.shape([[15,24],[21,22],[27,18],[23,23],[19,25]],'#e9dab4');
+    roof.ln(35,11,39,10,'#d39b62');roof.ln(27,25,34,24,'#efdcb0');
+
     // Side access patch, folded sheet repairs and oxidized fasteners.
     roof.box(5,10,11,9,'#6f7463','#514f43');
     for(let i=2;i<11;i+=3)roof.ln(5+i,11,5+i,18,'#9a9980');
@@ -247,13 +263,28 @@
     vines(g,roof,7,24,15,4);vines(g,f,2,1,9,8);vines(g,s,37,1,10,6);
     g.wl([-3,v+3,32],[u+3,v+3,32],'#3e4941',3);
     g.wl([-3,v+3,33],[u+3,v+3,33],'#a69675');
+    for(const truss of [1,21,43,63,76]) {
+      g.wl([truss,v+1,25],[truss,v+5,31],deep,3);
+      g.wl([truss,v+1,26],[truss,v+5,32],'#b7ad8e');
+    }
+
     // Raised ridge monitor with a row of narrow, smoked clerestory lights.
     block(g,18,17,34,10,48,58,['#706d56','#56645a','#425149']);
     const upper=g.front(18,27,58);
     for(let x=2;x<32;x+=6){upper.box(x,2,4,4,deep);upper.ln(x,3,x+3,3,'#c1ad73');}
     const cap=g.surface([16,15,60],[1,0,0],[0,1,-0.17]);
     roofPanels(g,cap,38,14,['#575949','#7d7b5e','#83856b','#989579','#b0a686'],17);
-    chimney(g,7,17,49,15);
+    // A flared salt-air intake hood, with a dark open throat and five carved flutes.
+    const hood=g.p(9,17,48), hx=hood[0],hy=hood[1];
+    g.poly([[hx-4,hy],[hx-4,hy-14],[hx-11,hy-17],[hx-13,hy-25],[hx-8,hy-29],
+      [hx+2,hy-30],[hx+8,hy-25],[hx+9,hy-18],[hx+5,hy-11],[hx+5,hy]],'#897b60',ink);
+    g.poly([[hx-13,hy-24],[hx-8,hy-29],[hx+1,hy-29],[hx+3,hy-26],
+      [hx-2,hy-18],[hx-8,hy-17]],deep,ink);
+    for(let i=0;i<5;i++)g.line([hx-9+i*2,hy-25],[hx-9+i*2,hy-20-i%2],'#81938a');
+    g.line([hx-12,hy-24],[hx-8,hy-28],'#e2d1a5',2);
+    g.line([hx-8,hy-28],[hx+1,hy-29],'#ead9b3',2);
+    g.line([hx+4,hy-23],[hx+6,hy-19],'#d59263',2);
+    g.rect(hx-5,hy-6,11,2,'#4d554a');g.rect(hx-3,hy-6,5,1,'#b5a181');
     // Riveted furnace exhaust with offset cap and an access ladder on the ridge end.
     const stack=g.p(59,19,51);
     g.ellipse(stack[0],stack[1],6,3,deep);
@@ -268,6 +299,14 @@
     g.ellipse(stack[0],stack[1]-22,3,1,ink);
     g.wl([56,16,52],[56,16,64],'#6a7060');
     for(let h=54;h<65;h+=3)g.wl([56,16,h],[59,17,h],patina);
+    // Salt-rag windstreamer and the ridge-end tuning fork interrupt the roof line.
+    const pole=g.p(11,18,55);
+    g.line(pole,[pole[0],pole[1]-34],ink,2);
+    g.line([pole[0]-1,pole[1]-17],[pole[0]-1,pole[1]-34],'#c7c0a0');
+    g.poly([[pole[0],pole[1]-33],[pole[0]-7,pole[1]-35],[pole[0]-15,pole[1]-32],
+      [pole[0]-24,pole[1]-33],[pole[0]-19,pole[1]-30],[pole[0]-24,pole[1]-28],
+      [pole[0]-14,pole[1]-28],[pole[0]-7,pole[1]-31],[pole[0],pole[1]-28]],'#d86946',ink);
+    g.line([pole[0]-14,pole[1]-30],[pole[0]-8,pole[1]-32],'#e9dcae');
     // Rain leader, large external pump pipe and bracket straps.
     pipe(g,[[u+2,2,31],[u+2,2,5],[u+4,4,3]],3,'#747e6c','#abb29a');
     pipe(g,[[u+1,8,12],[u+3,9,12],[u+3,30,12],[u+3,34,9],[u+3,34,5]],5,'#867a60','#b5a17b');
@@ -277,6 +316,14 @@
     block(g,u+1,10,9,16,0,3,['#7b806c',iron,soot]);
     block(g,u+2,12,7,11,3,10,['#82907c','#677968','#465a50']);
     vent(g.side(u+9,23,10),1,1,8,5);
+    // Offset drive wheel, viewed from the pump end with an elliptical rim.
+    const wheel=g.p(u+5,34,15);
+    for(const [rx,ry,col] of [[9,12,ink],[8,11,'#c3804e'],[6,9,'#334542']])g.ellipse(...wheel,rx,ry,col);
+    for(let n=0;n<8;n++){
+      const t=n*Math.PI/4;
+      g.line(wheel,[wheel[0]+6*Math.cos(t),wheel[1]+9*Math.sin(t)],n%2?'#b48357':'#d2ad79',2);
+    }
+    g.ellipse(...wheel,3,4,'#534c3e');g.rect(wheel[0]-1,wheel[1]-2,2,2,'#e6cd9a');
     vines(g,f,0,23,10,4);
     // The two supply drums sit off the left loading corner.
     block(g,0,v+3,14,9,0,2,['#79715a','#575746','#454d42']);
@@ -359,6 +406,34 @@
     arcLine(topY,'#5c5547',2);arcLine(topY-1,'#c6a57d');
     g.ellipse(tx-3,topY-12,5,2,'#625e4c');g.rect(tx-4,topY-16,3,4,deep);
     g.line([tx-2,topY-16],[tx-2,topY-22],iron);g.rect(tx-3,topY-22,2,1,glint);
+    // Safety gallery, alternating depth staff, and the long wind vane above the tank.
+    const gallery=[];
+    for(let i=0;i<=16;i++){
+      const t=i*Math.PI/16;
+      gallery.push([cx-32*Math.cos(t),bottomY+8*Math.sin(t)+3]);
+    }
+    for(let i=1;i<gallery.length;i++) {
+      g.line(gallery[i-1],gallery[i],ink,3);
+      g.line([gallery[i-1][0],gallery[i-1][1]-5],[gallery[i][0],gallery[i][1]-5],'#bbaf8a');
+      if(i%3===1)g.line([gallery[i][0],gallery[i][1]-5],gallery[i],ink,2);
+    }
+    // Long expansion joint and vertical enamel municipal water gauge.
+    const gaugeX=cx-24;
+    g.rect(gaugeX-1,bottomY+1,4,18,ink);
+    for(let i=0;i<6;i++) {
+      g.rect(gaugeX,bottomY+2+i*3,2,3,i%2?'#e8d4a4':'#ba6847');
+      g.rect(gaugeX+2,bottomY+2+i*3,1,1,'#e9dcb7');
+    }
+    const staff=cx-23;
+    for(let i=0;i<7;i++){
+      g.rect(staff,topY+2+i*3,3,3,i%2?'#dda951':'#e8e1bd');
+      g.rect(staff+3,topY+2+i*3,2,1,'#2d393b');
+    }
+    const vx=cx-2,vy=topY-25;
+    g.line([vx,topY-13],[vx,vy-4],'#8d927d',2);
+    g.line([vx-13,vy+2],[vx+13,vy-2],'#a58155');
+    g.poly([[vx-15,vy+2],[vx-7,vy-3],[vx-5,vy+3]],'#d4774c',ink);
+    g.poly([[vx+6,vy-2],[vx+13,vy-6],[vx+12,vy-1],[vx+6,vy+1]],'#dbcca0',ink);
     const lx=cx+22, yt=topY+2, yb=cy+2;
     for(const x of [lx,lx+5]){
       g.line([x,yt-2],[x,yb],ink,2);g.line([x,yt-3],[x,yb-1],'#929780');
@@ -427,6 +502,14 @@
     roof.ln(0,ridge,u+2,ridge,'#9aa38a');
     vines(g,roof,0,3,12,10);vines(g,f,1,-1,13,13);vines(g,roof,46,15,14,5);
     vines(g,s,1,4,9,9);
+    // Two broken ridge lights are propped open: a salt-white fin above the glass.
+    for(const x of [10,35]) {
+      const a=g.p(x,ridge+3,peak-2), b=g.p(x+12,ridge+3,peak-2);
+      g.poly([a,b,[b[0]-3,b[1]-11],[a[0]-3,a[1]-11]],'#617c78',ink);
+      g.poly([[a[0]-2,a[1]-10],[b[0]-4,b[1]-10],[a[0]-1,a[1]-4]],'#c4d0b7');
+      g.line([a[0]-3,a[1]-11],[b[0]-3,b[1]-11],'#d8d5af',2);
+      g.line([b[0],b[1]],[b[0]+3,b[1]-4],deep);
+    }
     block(g,u+1,10,5,16,0,2,['#787e66',iron,soot]);
     for(let i=0;i<3;i++){
       const pp=g.p(4+i*5,v+3,2);
@@ -484,6 +567,15 @@
       face.ln(1,1,w-1,h-base-1,'#a08c67');face.ln(0,h-base-1,w,h-base-1,'#534e40');
     }
     vines(g,f,1,2,5,7);
+    // A dockside chain hoist hangs from the bifurcated lifting jib.
+    const foot=g.p(7,v+1,4), sx=foot[0],sy=foot[1];
+    g.line(foot,[sx,sy-41],ink,4);g.line(foot,[sx-1,sy-41],'#8c8f74',2);
+    g.line([sx,sy-26],[sx-18,sy-40],ink,3);
+    g.line([sx,sy-40],[sx-19,sy-44],'#775947',4);
+    g.line([sx,sy-42],[sx-19,sy-46],'#d1aa78',2);
+    g.line([sx-18,sy-44],[sx-18,sy-29],ink);
+    g.line([sx-18,sy-30],[sx-20,sy-27],'#e1c48f',2);
+    g.line([sx-20,sy-27],[sx-23,sy-29],iron,2);
   }
 
   function relay(g) {
@@ -536,6 +628,12 @@
     for(const i of [0,12,21]){g.line(rim[i],feed,deep,2);g.line(rim[i],feed,i===0?glint:patina);}
     g.line(local(-6,-19),feed,'#b4996e',3);g.rect(feed[0]-2,feed[1]-2,4,3,'#c8af7b');
     vines(g,s,27,2,7,7);
+    const stitch=[rim[1],rim[2],rim[3],local(11,7)];
+    g.poly(stitch,'#bb7650',ink);
+    for(let t=0;t<3;t++){
+      const xx=14+t*3;g.line(local(xx,6),local(xx+1,9),'#e1c999');
+    }
+    g.line(local(-22,-5),local(-12,-9),'#ede5c2',2);
   }
 
   function sluice(g) {
@@ -594,6 +692,12 @@
     const gauge=g.front(43,10,16);
     gauge.box(2,1,5,3,ink);gauge.box(3,1,3,1,'#d1c598');gauge.box(8,3,1,1,'#c69056');
     const lip=g.front(0,v,9);vines(g,lip,2,0,17,4);vines(g,lip,43,0,11,3);
+    // A staff attached to the front pier carries the flood high-water notches.
+    const ruler=g.p(gateU-2,40,9);
+    g.rect(ruler[0]-2,ruler[1]-37,5,37,ink);
+    g.rect(ruler[0]-1,ruler[1]-37,3,37,'#d6caa4');
+    for(let j=0;j<9;j++)g.rect(ruler[0]-1,ruler[1]-35+j*4,j%3===0?3:2,1,j%3===0?'#a95d43':deep);
+    g.poly([[ruler[0]-5,ruler[1]-39],[ruler[0]+4,ruler[1]-39],[ruler[0]+2,ruler[1]-35],[ruler[0]-3,ruler[1]-35]],'#be7450',ink);
   }
 
   function cabin(g) {
@@ -623,6 +727,15 @@
     for(let x=5;x<16;x+=3)roof.ln(x,9,x,16,'#af8a69');
     roof.ln(0,0,u+4,0,'#c0b79a',2);
     chimney(g,6,10,31,12);
+    // A pair of crossed antlers and a reed bundle mark the trappers' roof ridge.
+    const knot=g.p(38,ridge,35);
+    for(const m of [-1,1]){
+      const a=[knot[0]+m*5,knot[1]-7];
+      g.line(knot,a,'#4e5144',3);
+      g.line(a,[knot[0]+m*9,knot[1]-9],'#dac69b',2);
+      g.line(a,[knot[0]+m*6,knot[1]-13],'#b19b74',2);
+      g.line([knot[0]+m*3,knot[1]-5],[knot[0]+m*2,knot[1]-9],'#c3b58c');
+    }
     vines(g,roof,29,13,12,5);
     // Sagging canvas porch balanced on mismatched wooden poles.
     for(const a of [22,42]){
@@ -647,31 +760,66 @@
     vines(g,s,23,2,7,9);
   }
 
-  const cache=new Map();
+  const inks = {
+    blue:['#14283c','#1d374e','#29485e','#40636f','#71888a','#a1aaa0','#c9c6aa','#e7dcba','#fff1ce'],
+    rust:['#302c3a','#493743','#714344','#965041','#b4543b','#ce5a3b','#e57648','#eba26a','#f2c18a'],
+    ochre:['#202f40','#3b4148','#545452','#706656','#95815f','#b69b71','#ceb387','#e4cd9d','#f6e5b5']
+  };
+  const mappedPigments = new Map();
+  function printPlate(ctx, width, height) {
+    const image=ctx.getImageData(0,0,width,height), rgba=image.data;
+    for(let i=0;i<rgba.length;i+=4){
+      if(!rgba[i+3])continue;
+      const r=rgba[i],g=rgba[i+1],b=rgba[i+2],key=(r<<16)|(g<<8)|b;
+      let plate=mappedPigments.get(key);
+      if(!plate){
+        const palette=r-g>26 && r-b>43 ? inks.rust : r-g>7 && r-b>24 ? inks.ochre : inks.blue;
+        const value=.34*r+.52*g+.14*b;
+        const level=value<42?0:value<58?1:value<75?2:value<94?3:value<110?4:value<130?5:value<150?6:value<181?7:8;
+        const hex=palette[level];
+        plate=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5),16),level];
+        mappedPigments.set(key,plate);
+      }
+      const x=(i/4)%width,y=Math.floor(i/4/width);
+      // Fine directional drypoint is concentrated in the middle inks.
+      const rib=(x+2*y)%17===0 && ((Math.floor(x/8)+Math.floor(y/7))%5===0) && plate[3]>1&&plate[3]<6;
+      for(let k=0;k<3;k++)rgba[i+k]=Math.min(255,plate[k]+(rib?16:0));
+    }
+    ctx.putImageData(image,0,0);
+  }
+
   function seedValue(seed) {
     if(typeof seed==='number')return seed|0;
     let hash=0;
     for(const c of String(seed ?? ''))hash=(Math.imul(hash,31)+c.charCodeAt(0))|0;
     return hash;
   }
-  globalThis.BuildingArt={
-    draw(ctx,type,x,y,seed=0,fade=1) {
-      if(!Object.hasOwn(types,type)||!ctx||fade<=0)return;
-      const spec=types[type], value=seedValue(seed), key=type+'/'+value;
-      let sprite=cache.get(key);
-      if(!sprite){
-        const [w,h]=spec.size;
-        sprite=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):document.createElement('canvas');
-        sprite.width=w;sprite.height=h;
-        spec.paint(renderer(sprite.getContext('2d'),spec,value));
-        if(cache.size>=128)cache.delete(cache.keys().next().value);
-        cache.set(key,sprite);
-      }
-      const alpha=ctx.globalAlpha;
-      ctx.globalAlpha=alpha*Math.min(1,fade);
-      ctx.drawImage(sprite,Math.round(x)-spec.anchor[0],Math.round(y)-spec.anchor[1]);
-      ctx.globalAlpha=alpha;
-    },
-    bounds(type){return Object.hasOwn(types,type)?types[type].size.slice():[0,0];}
-  };
+  function spriteLibrary(catalog,finish) {
+    const cache=new Map();
+    return {
+      draw(ctx,type,x,y,seed=0,fade=1) {
+        if(globalThis.PrintArt?.draw(ctx,type,x,y,seed,fade))return;
+        if(!Object.hasOwn(catalog,type)||!ctx||fade<=0)return;
+        const spec=catalog[type], value=seedValue(seed), key=type+'/'+value;
+        let sprite=cache.get(key);
+        if(!sprite){
+          const [w,h]=spec.size;
+          sprite=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):document.createElement('canvas');
+          sprite.width=w;sprite.height=h;
+          const sheet=sprite.getContext('2d',{willReadFrequently:!!finish});
+          spec.paint(renderer(sheet,spec,value));
+          if(finish)finish(sheet,w,h,value);
+          if(cache.size>=128)cache.delete(cache.keys().next().value);
+          cache.set(key,sprite);
+        }
+        const alpha=ctx.globalAlpha;
+        ctx.globalAlpha=alpha*Math.min(1,fade);
+        ctx.drawImage(sprite,Math.round(x)-spec.anchor[0],Math.round(y)-spec.anchor[1]);
+        ctx.globalAlpha=alpha;
+      },
+      bounds(type){return Object.hasOwn(catalog,type)?catalog[type].size.slice():[0,0];}
+    };
+  }
+  globalThis.AshtidePrint = {spriteLibrary};
+  globalThis.BuildingArt=spriteLibrary(types,printPlate);
 })();

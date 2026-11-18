@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const script = path.join(__dirname, '..', 'game.js');
+const ecology = path.join(__dirname, '..', 'ecology.js');
+if (fs.existsSync(ecology)) require(ecology);
 if (fs.existsSync(script)) require(script);
 const game = globalThis.Game;
 
@@ -410,4 +412,250 @@ test('the observation box opens three surveys on different days and preserves ea
   assert.equal(game.projects(loaded).find(p => p.id === 'hide').done, true);
   assert.equal(game.journal(loaded).filter(n => n.type === '物种调查').length, 3);
   assert.equal(game.act(loaded, 'camp', 'hide').ok, false);
+});
+
+const wildRegions = ['coast', 'kiln', 'forest', 'rail'];
+
+function replenishForLongSurvey(s) {
+  if (s.stats.water < 30 || s.stats.food < 30 || s.stats.energy < 15) {
+    s.stats = {health: 100, water: 100, food: 100, energy: 100};
+  }
+}
+
+function completeExpeditions(s) {
+  for (const region of wildRegions) {
+    const visited = new Set();
+    for (let step = 0; step < 14; step++) {
+      const quest = game.fieldGuide(s, region).expeditions.find(q => q.id === region);
+      if (quest.done) break;
+      s.region = quest.targetRegion;
+      visited.add(s.region);
+      const a = game.actions(s, quest.targetId).find(action => action.id === quest.actionId);
+      assert.ok(a?.available, quest.title + ': ' + a?.reason);
+      replenishForLongSurvey(s);
+      doAction(s, quest.targetId, a.id);
+    }
+    assert.ok(visited.size > 1, 'the expedition visits a neighbouring region');
+    assert.ok(game.fieldGuide(s, region).expeditions.find(q => q.id === region).done);
+  }
+}
+
+test('twenty regional landmarks support real field work, regional food webs and four cross-border expeditions', () => {
+  const s = fresh();
+  assert.equal(s.region, 'basin');
+  for (const region of wildRegions) {
+    s.region = region;
+    const field = game.ecologyAt(s, region);
+    assert.ok(Number.isFinite(field.temperature) && Number.isFinite(field.predators));
+    for (let i = 1; i <= 5; i++) {
+      const actions = game.actions(s, region + i);
+      assert.ok(actions.some(a => a.type === '野外作业'), region + i);
+    }
+    assert.equal(game.actions(s, 'camp').length, 0);
+  }
+  assert.ok(game.ecologyAt(s, 'coast').salinity > game.ecologyAt(s, 'forest').salinity);
+  completeExpeditions(s);
+  const loaded = roundTrip(s);
+  assert.equal(loaded.region, s.region);
+  for (const region of wildRegions) {
+    assert.ok(game.fieldGuide(loaded, region).expeditions.find(q => q.id === region).done);
+  }
+  loaded.downed = true;
+  assert.ok(game.recover(loaded).ok);
+  assert.equal(loaded.region, 'basin');
+});
+
+test('seasonal clues and travel can uncover every discovery, only once, and the notebook survives reload', () => {
+  const s = fresh();
+  const regions = ['basin', ...wildRegions];
+  const secrets = regions.flatMap(region => game.fieldGuide(s, region).discoveries.map(d => ({...d, region})));
+  assert.ok(secrets.length >= 18);
+  let early = 0;
+  for (const clue of secrets) {
+    s.region = clue.region;
+    if (game.actions(s, clue.siteId).some(a => a.id === clue.id && a.available)) early++;
+  }
+  assert.ok(early >= 3);
+  completeExpeditions(s);
+  for (const region of wildRegions) {
+    s.region = region;
+    for (let i = 1; i <= 5; i++) {
+      replenishForLongSurvey(s);
+      const work = game.actions(s, region + i).find(a => a.type === '野外作业' && a.available);
+      if (work) doAction(s, region + i, work.id);
+    }
+  }
+  const found = new Set();
+  for (let turn = 0; turn < 24 * 16 && found.size < secrets.length; turn++) {
+    for (const clue of secrets.filter(d => !found.has(d.id))) {
+      s.region = clue.region;
+      const candidate = game.actions(s, clue.siteId).find(a => a.id === clue.id);
+      if (!candidate?.available) continue;
+      replenishForLongSurvey(s);
+      doAction(s, clue.siteId, clue.id);
+      found.add(clue.id);
+      assert.equal(game.act(s, clue.siteId, clue.id).ok, false);
+    }
+    replenishForLongSurvey(s);
+    game.tick(s, 60);
+  }
+  assert.equal(found.size, secrets.length, secrets.filter(d => !found.has(d.id)).map(d => d.title).join('、'));
+  const copy = roundTrip(s);
+  assert.ok(regions.every(region => game.fieldGuide(copy, region).discoveries.every(d => d.found && d.text)));
+  assert.equal(game.journal(copy).filter(entry => entry.type === '自然发现').length, secrets.length);
+});
+
+test('a clean-water intervention changes the regional habitat while distant salt marshes keep their own cycle', () => {
+  const s = fresh();
+  s.region = 'kiln';
+  const before = game.ecologyAt(s, 'kiln');
+  const coast = game.ecologyAt(s, 'coast');
+  const work = game.actions(s, 'kiln2').find(a => a.type === '野外作业');
+  doAction(s, 'kiln2', work.id);
+  assert.ok(game.ecologyAt(s, 'kiln').pollution < before.pollution - 1);
+  assert.equal(game.act(s, 'kiln2', work.id).ok, false);
+  game.tick(s, 360);
+  assert.ok(Math.abs(game.ecologyAt(s, 'coast').tideLevel - coast.tideLevel) > 10);
+  assert.ok(game.actions(s, 'kiln2').find(a => a.id === work.id).available);
+});
+
+test('the kiln investigation needs a sediment sample and prompts a fresh collection if the sample was used', () => {
+  const s = fresh();
+  s.region = 'kiln';
+  doAction(s, 'kiln1', 'exp_kiln_0');
+  const next = () => game.fieldGuide(s, 'kiln').expeditions.find(q => q.id === 'kiln');
+  assert.equal(next().actionId, 'work_kiln2');
+  assert.equal(game.act(s, 'kiln2', 'exp_kiln_1').ok, false);
+  doAction(s, 'kiln2', next().actionId);
+  doAction(s, 'kiln2', next().actionId);
+  s.bag.raw = 0;
+  assert.equal(next().targetId, 'kiln2');
+  game.tick(s, 165);
+  doAction(s, 'kiln2', next().actionId);
+  assert.equal(next().targetId, 'forest3');
+  s.region = 'forest';
+  const count = s.bag.raw;
+  doAction(s, 'forest3', next().actionId);
+  assert.equal(s.bag.raw, count - 1);
+});
+
+test('several dry days concentrate coastal salt and a returning rain period recharges it', () => {
+  function season(startDay) {
+    const s = fresh();
+    s.region = 'coast';
+    s.clock += 1440 * startDay;
+    for (let hour = 0; hour < 30; hour++) {
+      replenishForLongSurvey(s);
+      game.tick(s, 60);
+    }
+    return game.ecologyAt(s, 'coast');
+  }
+  const dry = season(3), rainy = season(6);
+  assert.equal(dry.season, '少雨期');
+  assert.equal(rainy.season, '回雨期');
+  assert.ok(dry.water + 7 < rainy.water);
+  assert.ok(dry.salinity > rainy.salinity);
+});
+
+test('repeated forest soil restoration first improves edible habitat, followed by prey and predators', () => {
+  const managed = fresh(), baseline = fresh();
+  managed.region = baseline.region = 'forest';
+  for (let i = 0; i < 16; i++) {
+    replenishForLongSurvey(managed); replenishForLongSurvey(baseline);
+    doAction(managed, 'forest3', 'work_forest3');
+    game.tick(managed, 170);
+    game.tick(baseline, 182);
+  }
+  const a = game.ecologyAt(managed), b = game.ecologyAt(baseline);
+  assert.ok(a.soil > b.soil + 6);
+  assert.ok(a.food > b.food + 2);
+  assert.ok(a.prey > b.prey + .5);
+  assert.ok(a.predators > b.predators);
+});
+
+test('all four expeditions and every secret are reachable by walking with real food, water and camp breaks', () => {
+  require('../world.js');
+  require('../regions.js');
+  const s = fresh();
+  const regionIds = World.regions.map(r => r.id);
+  function eatAndDrink() {
+    if (s.stats.water < 66 && s.bag.water) assert.ok(game.use(s, 'water').ok);
+    if (s.stats.food < 63 && s.bag.ration) assert.ok(game.use(s, 'ration').ok);
+    if (s.stats.health < 42 && s.bag.bandage) assert.ok(game.use(s, 'bandage').ok);
+  }
+  function walk(siteId) {
+    const target = World.siteById[siteId];
+    for (let frame = 0; frame < 2000; frame++) {
+      if (World.stepTo(s, target, .2)) break;
+      if ((frame + 1) % 30 === 0) game.tick(s, 1, true);
+    }
+    assert.equal(World.nearest(s)?.id, siteId);
+  }
+  for (const origin of wildRegions) {
+    for (let step = 0; step < 18; step++) {
+      const q = game.fieldGuide(s, origin).expeditions.find(q => q.id === origin);
+      if (q.done) break;
+      eatAndDrink();
+      if (q.targetRegion !== s.region) {
+        game.tick(s, 25 + 10 * Math.abs(regionIds.indexOf(s.region) - regionIds.indexOf(q.targetRegion)), true);
+        assert.ok(World.enterRegion(s, q.targetRegion));
+      }
+      const base = s.region + '1';
+      if (World.nearest(s)?.id === base) {
+        if (game.actions(s, base).find(a => a.id === 'field_pantry')?.available) doAction(s, base, 'field_pantry');
+        eatAndDrink();
+        if (s.stats.energy < 45) doAction(s, base, 'field_rest');
+      }
+      walk(q.targetId);
+      const result = game.act(s, q.targetId, q.actionId);
+      assert.ok(result.ok, q.targetId + ' ' + result.message);
+      assert.equal(s.downed, false);
+    }
+    assert.ok(game.fieldGuide(s, origin).expeditions.find(q => q.id === origin).done);
+  }
+  for (const region of [...wildRegions, 'basin']) {
+    eatAndDrink();
+    game.tick(s, 25 + 10 * Math.abs(regionIds.indexOf(s.region) - regionIds.indexOf(region)), true);
+    World.enterRegion(s, region);
+    const base = region === 'basin' ? 'camp' : region + '1';
+    for (const clue of game.fieldGuide(s, region).discoveries) {
+      for (let attempt = 0; attempt < 45; attempt++) {
+        walk(base);
+        const supplies = region === 'basin' ? 'refill' : 'field_pantry';
+        if (game.actions(s, base).find(a => a.id === supplies)?.available) doAction(s, base, supplies);
+        eatAndDrink();
+        if (s.stats.food < 48 && !s.bag.ration && region === 'basin') {
+          walk('grove');
+          doAction(s, 'grove', 'forage');
+          assert.ok(game.craft(s, 'ration').ok);
+          assert.ok(game.use(s, 'ration').ok);
+        }
+        walk(clue.siteId);
+        if (game.actions(s, clue.siteId).find(a => a.id === clue.id)?.available) {
+          doAction(s, clue.siteId, clue.id);
+          break;
+        }
+        walk(base);
+        doAction(s, base, region === 'basin' ? 'rest' : 'field_rest');
+      }
+      assert.equal(game.fieldGuide(s, region).discoveries.find(d => d.id === clue.id).found, true, clue.title);
+      assert.equal(s.downed, false);
+    }
+  }
+  assert.equal(game.journal(s).filter(e => e.type === '自然发现').length, 23);
+  World.enterRegion(s, 'coast');
+  walk('coast2');
+  const at = {...s.player};
+  assert.equal(World.validPosition(at.x, at.y, 'coast'), true);
+  assert.equal(World.validPosition(at.x, at.y, 'basin'), false);
+  const reloaded = roundTrip(s);
+  assert.equal(reloaded.region, 'coast');
+  assert.equal(reloaded.player.x, at.x);
+  assert.equal(reloaded.player.y, at.y);
+  assert.equal(reloaded.player.dir, at.dir);
+  reloaded.player.x = -12345;
+  const repaired = roundTrip(reloaded);
+  assert.equal(repaired.region, 'coast');
+  assert.equal(repaired.player.x, World.startFor('coast').x);
+  assert.equal(repaired.player.y, World.startFor('coast').y);
 });

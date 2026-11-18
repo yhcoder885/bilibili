@@ -40,6 +40,7 @@ def play(page):
     expect(action("handover")).to_be_visible()
 
     def destination(site):
+        expect(page.locator('#performance')).to_be_hidden()
         if page.locator("#overlay").is_visible():
             page.keyboard.press("Escape")
         page.keyboard.press("m")
@@ -72,6 +73,7 @@ def play(page):
     expect(action("radio")).to_be_visible(timeout=15000)
     instrument("radio", 7)
     page.reload()
+    page.locator('#begin').click()
     assert state()["flags"]["radio"]
     destination("spring")
     action("sample").click()
@@ -97,12 +99,15 @@ def play(page):
     assert page.evaluate("Game.objective(Game.load()).targetId") == "grove"
     destination("grove")
     action("cut").click()
+    expect(page.locator("#performance")).to_be_hidden()
     page.keyboard.press("Escape")
     page.keyboard.press("c")
     page.locator('[data-craft="filter"]').click()
     assert state()["bag"]["filter"] == 1
+    expect(page.locator("#performance")).to_be_hidden()
     page.keyboard.press("Escape")
     page.keyboard.press("1")
+    expect(page.locator("#performance")).to_be_hidden()
     page.keyboard.press("2")
     destination("station")
     instrument("prime", 6)
@@ -116,10 +121,13 @@ def play(page):
     assert state()["endingId"] == "share"
     page.get_by_role("button", name="回到河口，自由巡护").click()
     page.reload()
+    page.locator('#begin').click()
     page.keyboard.press("j")
     page.locator('[data-sub="log"]').click()
     expect(page.locator(".record h4").first).to_have_text("轮到你时，灯亮着")
+    expect(page.locator("#performance")).to_be_hidden()
     page.keyboard.press("Escape")
+    expect(page.locator("#performance")).to_be_hidden()
     page.keyboard.press("Escape")
     page.locator('[data-open="reset"]').click()
     page.get_by_role("button", name="保留当前进度").click()
@@ -128,7 +136,7 @@ def play(page):
 
 
 def mobile(page, screenshots):
-    expect(page.locator("#touch-pad")).to_be_visible()
+    expect(page.locator("#field-hud")).to_be_visible()
     if screenshots:
         page.screenshot(path=str(screenshots / "mobile.png"))
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -141,16 +149,34 @@ def mobile(page, screenshots):
         page.get_by_role("button", name="升高频率").tap()
     page.locator(".ai-submit").tap()
     assert page.evaluate("Game.load().flags.radio")
+    expect(page.locator("#performance")).to_be_hidden()
     page.locator("#close").tap()
     page.locator("#minimap-open").tap()
     page.locator('[data-pin="grove"]').tap()
     expect(page.locator('[data-go="grove"]')).to_be_visible()
+    expect(page.locator("#performance")).to_be_hidden()
     page.locator("#close").tap()
     page.locator("[data-bag]").tap()
     page.locator('[data-sub="craft"]').tap()
     expect(page.locator('[data-craft="filter"]')).to_be_disabled()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    print("Touch: portrait layout, map, station approach, tuner, inventory and unavailable recipe passed.")
+    page.locator("#close").tap()
+    page.locator("#minimap-open").tap()
+    for region in ["coast", "kiln", "forest", "rail"]:
+        page.locator(f'[data-region="{region}"]').tap()
+        expect(page.locator(f'[data-pin="{region}5"]')).to_be_visible()
+    page.locator('[data-region="coast"]').tap()
+    page.locator('[data-go="coast1"]').tap()
+    expect(page.locator("#dialog-title")).to_have_text("潮尺码头", timeout=25000)
+    page.locator("#close").tap()
+    page.locator('[data-menu="journal"]').tap()
+    page.locator('[data-sub="guide"]').tap()
+    expect(page.get_by_text("巡护拾遗",exact=False).first).to_be_visible()
+    assert page.evaluate("Game.load().region==='coast'")
+    page.reload()
+    page.locator("#begin").tap()
+    expect(page.locator("#region-name")).to_have_text("盐镜海堤")
+    print("Touch: five atlases, crossing and resuming on the coast, field guide, tuner, inventory and unavailable recipe passed.")
 
 
 def main():
@@ -170,7 +196,11 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfailed", lambda request: errors.append(request.url))
             page.goto(url)
-            expect(page.locator("#slot-0")).to_be_visible()
+            expect(page.locator('#begin')).to_be_visible()
+            if options.screenshots:
+                page.screenshot(path=str(options.screenshots / ('title-phone.png' if touch else 'title.png')))
+            page.locator('#begin').click()
+            expect(page.locator('#field-hud')).to_be_visible()
             if touch:
                 mobile(page, options.screenshots)
             else:

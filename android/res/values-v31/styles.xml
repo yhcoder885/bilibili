@@ -1,0 +1,6 @@
+<resources>
+    <style name="GameTheme" parent="BaseGameTheme">
+        <item name="android:windowSplashScreenBackground">#162C32</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ashtide</item>
+    </style>
+</resources>

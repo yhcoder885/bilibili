@@ -6,6 +6,8 @@
   const dialog = $('#dialog');
   const body = $('#dialog-body');
   const icons = {
+    pause: '<path d="M7 4h3v16H7zm7 0h3v16h-3z"/>',
+    bag: '<path d="M6 7h12l2 4v10H4V11zm3-1V4h6v2M5 12h14M9 15h6v3H9z"/>',
     scan: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M8 12h8m-4-4v8"/>',
     map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/>',
     book: '<path d="M4 3h13a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2zm1 14h14M8 7h7M8 10h5"/>',
@@ -61,15 +63,17 @@
     clinic: ['巡护屋', 'cross', '窗台上晒着扎好的药草。搪瓷盆旁的水杯，一直给下一位来客留着。'],
   };
   const stats = [
-    ['health', '生命', 'heart', '#d78f75'],
-    ['water', '水分', 'drop', '#84b7c6'],
-    ['food', '饱食', 'food', '#d4b67b'],
-    ['energy', '体力', 'bolt', '#a6bc83'],
+    ['health', '生命', 'heart', '#855c4d'],
+    ['water', '水分', 'drop', '#4b7377'],
+    ['food', '饱食', 'food', '#9a8056'],
+    ['energy', '体力', 'bolt', '#6b7b65'],
   ];
   const prefKey = 'ashtide.field.settings.v1';
   let prefs = {
-    sound: false,
-    volume: 0.48,
+    sound: true,
+    volume: 0.62,
+    music: 0.8,
+    effects: 0.9,
     zoom: 1,
     markers: true,
     reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -78,6 +82,7 @@
     const p = JSON.parse(localStorage.getItem(prefKey));
     if (p && typeof p === 'object') {
       for (const k of ['sound', 'markers', 'reduce']) if (typeof p[k] === 'boolean') prefs[k] = p[k];
+      for (const k of ['music', 'effects']) if (Number.isFinite(p[k])) prefs[k] = clamp(p[k], 0, 1);
       if (Number.isFinite(p.volume)) prefs.volume = clamp(p.volume, 0, 1);
       if (Number.isFinite(p.zoom)) prefs.zoom = clamp(p.zoom, 0.8, 1.35);
     }
@@ -92,9 +97,65 @@
     Object.assign(fresh.player, World.start);
     return fresh;
   }
-  let s = Game.load() || newRun();
-  if (World.validPosition && !World.validPosition(s.player.x, s.player.y))
-    Object.assign(s.player, World.start);
+  const loaded = Game.load();
+  let s = loaded || newRun();
+  let atTitle = true,
+    suspended = false,
+    motion = null,
+    mapRegion = s.region || 'basin';
+  let started = Boolean(loaded),
+    crossing = false;
+  const media = (path) => globalThis.ASHTIDE_MEDIA?.[path] || path;
+  const currentRegion = () => s.region || 'basin';
+  const regions = () =>
+    World.regions || [{ id: 'basin', name: '河口盆地', description: '七号泵站和两岸的聚落。' }];
+  const sitesIn = (region) => (World.sitesFor ? World.sitesFor(region) : World.sites);
+  const regionData = (id) => regions().find((r) => r.id === id) || regions()[0];
+  const entryArt = (id) => media('assets/art/' + (id === 'basin' ? 'estuary' : id) + '.webp');
+  const regionOf = (site) => site?.region || 'basin';
+  const regionMinutes = (from, to) =>
+    from === to
+      ? 0
+      : 25 +
+        10 * Math.abs(regions().findIndex((r) => r.id === from) - regions().findIndex((r) => r.id === to));
+  async function regionTravel(site) {
+    const from = currentRegion(),
+      to = regionOf(site);
+    if (from !== to) {
+      if (crossing) return;
+      crossing = true;
+      $('#crossing-name').textContent = regionData(to).name;
+      $('#crossing-caption').textContent =
+        from === 'basin' ? '离开河口盆地，沿水文巡线前行。' : '沿旧巡线前往下一处驿站。';
+      $('#crossing-art').src = entryArt(to);
+      $('#crossing').hidden = false;
+      $('#field-hud').hidden = true;
+      await Promise.all([
+        PrintArt.prepare(to),
+        new Promise((resolve) => setTimeout(resolve, prefs.reduce ? 0 : 1000)),
+      ]);
+      crossing = false;
+      $('#crossing').hidden = true;
+      $('#field-hud').hidden = false;
+      Game.tick(s, regionMinutes(from, to), true);
+      if (s.downed) {
+        save();
+        open('down');
+        return;
+      }
+      World.enterRegion(s, to);
+      s.weather = Game.ecologyAt(s, to).weather;
+      mapRegion = to;
+      refresh();
+      save();
+      draw();
+    }
+    routeTo(site, site.id, true);
+  }
+  if (World.validPosition && !World.validPosition(s.player.x, s.player.y, currentRegion())) {
+    if (World.enterRegion) World.enterRegion(s, currentRegion());
+    else Object.assign(s.player, World.start);
+  }
   let menu = '',
     sub = '',
     localSite = null,
@@ -113,8 +174,7 @@
     lastDraw = 0,
     autoSave = 0,
     stepSound = 0,
-    noticeTimer,
-    statusTimer;
+    noticeTimer;
   let currentMapTarget = '',
     flashEnd = '',
     heldKeys = new Set(),
@@ -132,17 +192,9 @@
     noticeTimer = setTimeout(() => (n.hidden = true), 3200);
   }
   function save(show = false) {
-    const el = $('#save-state span');
-    let saved;
-    try {
-      saved = Game.save(s) !== false;
-    } catch {
-      saved = false;
-    }
-    clearTimeout(statusTimer);
-    el.textContent = saved ? '已保存' : '存储不可用';
-    if (show) notice(saved ? '进度已保存到此浏览器。' : '浏览器存储不可用，请检查站点存储权限。');
-    if (saved) statusTimer = setTimeout(() => (el.textContent = '本地存档'), 2300);
+    if (!started) return;
+    const saved = Game.save(s) !== false;
+    if (show || !saved) notice(saved ? '巡护进度已保存。' : '设备存储不可用，进度尚未保存。');
   }
   function soundButton() {
     const btn = $('#sound-toggle');
@@ -154,20 +206,17 @@
   function setSound(on) {
     prefs.sound = on;
     FieldAudio.setVolume(prefs.volume);
+    FieldAudio.setMusicVolume?.(prefs.music);
+    FieldAudio.setEffectsVolume?.(prefs.effects);
     FieldAudio.setEnabled(on);
     soundButton();
     savePrefs();
-  }
-  function chapterNum(o) {
-    const chars = '一二三四五六七八九';
-    const match = String(o.chapter).match(/\d+|[一二三四五六七八九]/);
-    return match ? Number(match[0]) || chars.indexOf(match[0]) + 1 : 1;
   }
   function nearby() {
     return World.nearest(s);
   }
   function closest() {
-    return World.sites.reduce((a, b) =>
+    return sitesIn(currentRegion()).reduce((a, b) =>
       Math.hypot(s.player.x - a.x, s.player.y - a.y) < Math.hypot(s.player.x - b.x, s.player.y - b.y)
         ? a
         : b,
@@ -179,6 +228,7 @@
       ending = Game.ending(s);
     active = nearby();
     const area = active || closest();
+    $('#region-name').textContent = regionData(currentRegion()).name;
     $('#location-name').textContent = labels[area.id]?.[0] || area.name;
     $('#clock').textContent = String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0');
     $('#day-label').textContent = '第 ' + String(t.day).padStart(2, '0') + ' 天';
@@ -190,20 +240,12 @@
     }
     $('#weather-text').textContent = s.weather;
     $('#quest-name').textContent = ending ? '河口余生' : o.title;
-    $('#chapter-num').textContent = ending ? 'END' : 'CH. ' + String(chapterNum(o)).padStart(2, '0');
+
     $('#quest-step').textContent = ending
       ? '写下救援后的巡护记录'
       : o.steps.find((x) => !x.done)?.text || '查看手记';
     $('#interact').disabled = !active;
     $('#interact-name').textContent = active?.name || '附近无人';
-    stats.forEach(([id, name]) => {
-      const value = Math.round(s.stats[id]),
-        row = $('#stat-' + id);
-      row.title = name + ' ' + value + ' / 100';
-      row.setAttribute('aria-valuenow', value);
-      row.querySelector('b').style.width = clamp(value, 0, 100) + '%';
-      row.querySelector('em').textContent = value;
-    });
     const condition =
       s.stats.health < 30
         ? '受伤'
@@ -214,52 +256,22 @@
             : s.stats.energy < 25
               ? '疲劳'
               : '';
-    $('#survivor-status').classList.toggle('needs-care', Boolean(condition));
-    $('#condition-name').textContent = condition ? '巡护员 · ' + condition : '巡护员';
-    kit.forEach((id, i) => {
-      const count = s.bag[id] || 0;
-      const btn = $('#slot-' + i);
-      btn.querySelector('.qty').textContent = '×' + count;
-      btn.title = (Game.items[id]?.name || id) + ' ×' + count + ' (' + (i + 1) + ')';
-      btn.ariaLabel = btn.title;
-    });
+    $('#survivor-status').hidden = !condition;
+    $('#condition-name').textContent = condition + ' · 查看状态';
     currentMapTarget = o.targetId;
-    FieldAudio.environment({ weather: s.weather, clock: s.clock, eco: s.eco, siteId: active?.id || '' });
-    World.drawMap($('#minimap'), s, false);
+    FieldAudio.environment({
+      weather: s.weather,
+      clock: s.clock,
+      eco: Game.ecologyAt?.(s, currentRegion()) || s.eco,
+      siteId: active?.id || '',
+      region: currentRegion(),
+      menu: atTitle ? 'title' : menu,
+      endingId: s.endingId,
+    });
   }
   function initHud() {
-    $('#meters').innerHTML = stats
-      .map(
-        ([id, name, icon, color]) =>
-          '<div class="meter" id="stat-' +
-          id +
-          '" role="meter" aria-label="' +
-          name +
-          '" aria-valuemin="0" aria-valuemax="100" style="--colour:' +
-          color +
-          '"><i data-i="' +
-          icon +
-          '"></i><span class="meter-track"><b></b></span><em></em></div>',
-      )
-      .join('');
-    $('#slots').innerHTML =
-      kit
-        .map(
-          (id, i) =>
-            '<button class="slot" id="slot-' +
-            i +
-            '" data-kit="' +
-            id +
-            '"><span class="n">' +
-            (i + 1) +
-            '</span><canvas data-gear="' +
-            iconId(id) +
-            '"></canvas><span class="qty"></span></button>',
-        )
-        .join('') +
-      '<button class="slot pack-btn" data-bag="true" aria-label="打开背包 (Tab)" title="背包与制作 (Tab)"><span class="n">TAB</span><canvas data-gear="pack"></canvas></button>';
-    GearArt.draw($('#portrait'), 'portrait');
-    paintGear($('#slots'));
+    document.querySelectorAll('[data-asset]').forEach((el) => (el.src = media(el.dataset.asset)));
+    $('#begin').firstChild.textContent = started ? '继续巡护 ' : '开始巡护 ';
     paintIcons();
     soundButton();
     refresh();
@@ -279,17 +291,8 @@
     $('#travel-text').textContent = id ? '前往' + siteBy(id).name : '行进中';
     $('#travel').hidden = false;
   }
-  function navState() {
-    const selected = ['map', 'journal'].includes(menu) ? menu : 'field';
-    document.querySelectorAll('.nav').forEach((b) => {
-      const on = b.dataset.menu === selected;
-      b.classList.toggle('active', on);
-      if (on) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    });
-  }
   function open(kind, section = '', keepResult = false) {
-    if (s.downed && kind !== 'down') kind = 'down';
+    if (!atTitle && s.downed && kind !== 'down') kind = 'down';
     if (!menu) {
       focusBack = document.activeElement;
       audio(kind === 'site' && localSite === 'station' ? 'radio' : 'open');
@@ -299,26 +302,35 @@
     resetStick();
     stopRoute();
     document.querySelectorAll('.bar,.hud,#scene,#touch-pad,.statusbar').forEach((el) => (el.inert = true));
+    if (kind === 'map') {
+      mapRegion = currentRegion();
+      if (!chosenSite || regionOf(siteBy(chosenSite)) !== mapRegion) chosenSite = closest().id;
+    }
+    if (kind === 'journal') guideRegion = currentRegion();
     menu = kind;
     sub = section;
     if (!keepResult) lastResult = '';
     $('#notice').hidden = true;
+    $('#title-screen').inert = true;
     overlay.hidden = false;
-    navState();
     renderPanel();
     (kind === 'down' ? body.querySelector('[data-recover]') : $('#close')).focus({ preventScroll: true });
   }
   function close(force = false) {
     if (!menu) return;
-    if (s.downed && !force) return;
+    if (!atTitle && s.downed && !force) return;
     document.querySelectorAll('.bar,.hud,#scene,#touch-pad,.statusbar').forEach((el) => (el.inert = false));
     menu = '';
     sub = '';
     lastResult = '';
     overlay.hidden = true;
     teardownInstrument();
-    navState();
     audio('close');
+    $('#title-screen').inert = false;
+    if (atTitle) {
+      $('#begin').focus({ preventScroll: true });
+      return;
+    }
     if (focusBack?.isConnected && !overlay.contains(focusBack)) focusBack.focus({ preventScroll: true });
     else scene.focus({ preventScroll: true });
   }
@@ -362,6 +374,7 @@
     let out = listTabs([
       ['mission', '当前任务'],
       ['side', '委托'],
+      ['guide', '野外志'],
       ['log', '值班记录'],
       ['works', '长期巡护'],
     ]);
@@ -371,6 +384,7 @@
     const objectiveButton = needsBench
       ? '<button class="solid" data-open="bag" data-section="craft">打开背包制作台</button>'
       : goButton(o.targetId, '前往' + (siteBy(o.targetId)?.name || '目标地点'));
+    if (sub === 'guide') return out + guidePanel();
     if (sub === 'mission') {
       out +=
         '<div class="chapter-strip"><div class="eyebrow">' +
@@ -407,6 +421,28 @@
               '</article>',
           )
           .join('') +
+        '</div>';
+      const missions = Game.fieldGuide(s, 'basin').expeditions;
+
+      out +=
+        '<h3 class="subhead">外区调查</h3><div class="list">' +
+        Array.from(
+          missions,
+          (q) =>
+            '<article class="record"><time>' +
+            esc(q.done ? '调查完结' : regionData(regionOf(siteBy(q.targetId))).name) +
+            '</time><h4>' +
+            esc(q.title) +
+            '</h4><p>' +
+            esc(q.description) +
+            '</p><ul class="steps">' +
+            (q.steps || [])
+              .map((a) => '<li class="' + (a.done ? 'done' : '') + '">' + esc(a.text) + '</li>')
+              .join('') +
+            '</ul>' +
+            (!q.done ? goButton(q.targetId, '前往调查') : '') +
+            '</article>',
+        ).join('') +
         '</div>';
     } else if (sub === 'works') {
       const projects = Game.projects?.(s) || [];
@@ -462,49 +498,106 @@
     }
     return out;
   }
+  let guideRegion = currentRegion();
+  function regionStrip(selected, attr) {
+    return (
+      '<div class="region-strip" aria-label="选择巡护地区">' +
+      regions()
+        .map(
+          (r) =>
+            '<button class="region-card ' +
+            (r.id === selected ? 'selected' : '') +
+            '" data-' +
+            attr +
+            '="' +
+            esc(r.id) +
+            '" aria-pressed="' +
+            (r.id === selected) +
+            '"><img src="' +
+            entryArt(r.id) +
+            '" alt=""><span>' +
+            esc(r.name) +
+            '</span></button>',
+        )
+        .join('') +
+      '</div>'
+    );
+  }
+  function guidePanel(region = guideRegion, withRegions = true) {
+    const g = Game.fieldGuide(s, region);
+    const item = (name, description, extra = '') =>
+      '<details><summary>' + esc(name) + '</summary><p>' + esc(description) + '</p>' + extra + '</details>';
+    const found = g.discoveries.filter((d) => d.found).length;
+    return (
+      (withRegions ? regionStrip(region, 'guide-region') : '') +
+      '<h3>' +
+      esc(g.name) +
+      '</h3><div class="weather-note"><span>' +
+      esc(g.weather) +
+      '</span><span>' +
+      esc(g.tide) +
+      '</span><span>' +
+      esc(g.season) +
+      '</span></div><p class="region-summary">' +
+      esc(g.summary) +
+      '</p><details class="guide-metrics"><summary>查看水文和土壤读数</summary><div class="eco-grid">' +
+      g.habitats
+        .map(
+          (h) =>
+            '<article class="eco-card"><header>' +
+            esc(h.name) +
+            '<span>' +
+            esc(Number.isFinite(h.value) ? Math.round(h.value) : h.value) +
+            esc(h.unit || '') +
+            '</span></header><small>' +
+            esc(h.description) +
+            '</small></article>',
+        )
+        .join('') +
+      '</div></details><h3 class="subhead">生境与物种</h3><div class="guide-list">' +
+      g.species.map((a) => item(a.name + ' · ' + a.status, a.description)).join('') +
+      '</div><h3 class="subhead">巡护拾遗 <small>' +
+      found +
+      ' / ' +
+      g.discoveries.length +
+      '</small></h3><div class="guide-list">' +
+      g.discoveries
+        .map((d) =>
+          item(
+            d.found ? d.title : '未解的痕迹',
+            d.found ? d.text : d.hint,
+            d.siteId ? goButton(d.siteId, '前往附近') : '',
+          ),
+        )
+        .join('') +
+      '</div>'
+    );
+  }
   function mapPanel() {
     sub ||= 'chart';
-    let out = listTabs([
-      ['chart', '地形图'],
-      ['eco', '生态观测'],
-    ]);
-    if (sub === 'eco') {
-      const rows = [
-        ['water', '水体', '河道蓄水量影响取水和湿地动物。'],
-        ['plants', '植被', '沿岸草木为食草动物提供食物。'],
-        ['wildlife', '野生动物', '观察出没频率，留意采集带来的变化。'],
-        ['pollution', '污染', '水体污染会影响湿地的恢复。'],
-      ];
-      return (
-        out +
-        '<div class="eco-grid">' +
-        rows
-          .map(
-            ([id, name, hint]) =>
-              '<div class="eco-card"><header>' +
-              name +
-              '<span>' +
-              Math.round(s.eco[id]) +
-              ' / 100</span></header><div class="eco-bar"><b style="width:' +
-              clamp(s.eco[id], 0, 100) +
-              '%;background:' +
-              (id === 'pollution' ? '#c19568' : '#a5bb84') +
-              '"></b></div><small>' +
-              hint +
-              '</small></div>',
-          )
-          .join('') +
-        '</div>'
-      );
-    }
-    const obj = Game.objective(s);
-    chosenSite ||= obj.targetId || 'camp';
-    const location = siteBy(chosenSite) || World.sites[0];
+    const r = regionData(mapRegion),
+      sites = sitesIn(mapRegion);
+    let out =
+      regionStrip(mapRegion, 'region') +
+      listTabs([
+        ['chart', '地形与路线'],
+        ['eco', '生态观测'],
+      ]);
+    if (sub === 'eco') return out + guidePanel(mapRegion, false);
+    const location = sites.find((p) => p.id === chosenSite) || sites[0];
     chosenSite = location.id;
+    const travelling = mapRegion !== currentRegion();
+    const objective = Game.objective(s);
     return (
       out +
-      '<div class="survey-layout"><div class="chart"><canvas id="big-map" width="480" height="330" aria-label="河口地形图"></canvas><div class="legend"><span>▲ 巡护员</span><strong>◇ 任务</strong><span>▪ 地点</span></div></div><div class="site-list">' +
-      World.sites
+      '<p class="region-summary">' +
+      esc(r.description || r.name) +
+      '</p><div class="survey-layout"><div class="chart"><canvas id="big-map" width="480" height="300" aria-label="' +
+      esc(r.name) +
+      '地形图"></canvas><div class="legend">' +
+      (travelling ? '' : '<span>▲ 你的位置</span>') +
+      '<span>◇ 地点</span></div></div><div class="site-list">' +
+      sites
         .map(
           (p) =>
             '<button class="map-site ' +
@@ -514,20 +607,33 @@
             '"><i></i>' +
             esc(p.name) +
             '<span>' +
-            (p.id === obj.targetId
-              ? '◇ 任务'
-              : Math.round(Math.hypot(s.player.x - p.x, s.player.y - p.y)) + ' 格') +
+            (p.id === objective.targetId
+              ? '任务'
+              : travelling
+                ? ''
+                : Math.round(Math.hypot(s.player.x - p.x, s.player.y - p.y)) + ' 格') +
             '</span></button>',
         )
         .join('') +
       '</div></div><div class="item-detail"><div><h3>' +
       esc(location.name) +
       '</h3><p>' +
-      esc(labels[location.id]?.[2] || location.district) +
+      esc(siteDetails(location)[2]) +
       '</p></div>' +
-      goButton(location.id, '前往') +
+      goButton(
+        location.id,
+        travelling ? '渡行 · ' + regionMinutes(currentRegion(), mapRegion) + ' 分' : '前往',
+      ) +
       '</div>'
     );
+  }
+  function siteDetails(site) {
+    if (labels[site.id]) return labels[site.id];
+    return [
+      site.name,
+      { coast: 'drop', kiln: 'factory', forest: 'leaf', rail: 'radio' }[site.region] || 'camp',
+      site.description || site.district || regionData(regionOf(site)).description,
+    ];
   }
   function actionsHtml(rows, craft = false) {
     return (
@@ -664,6 +770,22 @@
       '%</b></span><input data-range="volume" type="range" min="0" max="100" value="' +
       Math.round(prefs.volume * 100) +
       '"></label>' +
+      ['music', 'effects']
+        .map(
+          (k, i) =>
+            '<label class="setting"><span>' +
+            ['配乐', '环境与动作声'][i] +
+            ' <b id="' +
+            k +
+            '-value">' +
+            Math.round(prefs[k] * 100) +
+            '%</b></span><input data-range="' +
+            k +
+            '" type="range" min="0" max="100" value="' +
+            Math.round(prefs[k] * 100) +
+            '"></label>',
+        )
+        .join('') +
       '<label class="setting"><span>视野缩放 <b id="zoom-value">' +
       Math.round(prefs.zoom * 100) +
       '%</b></span><input data-range="zoom" type="range" min="80" max="135" step="5" value="' +
@@ -679,8 +801,15 @@
       '">' +
       (prefs.reduce ? '开启' : '关闭') +
       '</button></div>' +
+      (FieldAudio.nowPlaying?.()
+        ? '<p class="playing">正在播放　' +
+          esc(FieldAudio.nowPlaying().title) +
+          ' · ' +
+          esc(FieldAudio.nowPlaying().author) +
+          '</p>'
+        : '') +
       '<div class="commands"><span><kbd>WASD / ↑↓←→</kbd>移动</span><span><kbd>E</kbd>交互</span><span><kbd>1–4</kbd>装备</span><span><kbd>C</kbd>制作</span><span><kbd>Tab</kbd>背包</span><span><kbd>Esc</kbd>返回</span></div>' +
-      '<div class="button-row"><button class="solid" data-close>返回现场</button><button class="outline" data-save>保存进度</button><button class="outline" data-open="reset">重新开始</button></div>'
+      '<div class="button-row"><button class="solid" data-close>返回现场</button><button class="outline" data-save>保存进度</button><button class="outline" data-title>回到标题</button><button class="outline" data-open="credits">制作与鸣谢</button><button class="outline" data-open="reset">重新开始</button></div>'
     );
   }
   let instrumentId = '',
@@ -701,10 +830,10 @@
       html = '';
     if (menu === 'site') {
       const site = siteBy(localSite),
-        details = labels[localSite],
+        details = siteDetails(site),
         o = Game.objective(s);
       title = site.name;
-      code = 'FIELD STATION  /  ' + site.district;
+      code = regionData(currentRegion()).name;
       html =
         resultHtml() +
         '<div class="site-feature"><span class="site-icon"><i data-i="' +
@@ -720,38 +849,62 @@
           '</div>';
     } else if (menu === 'instrument') {
       const act = Game.actions(s, localSite).find((a) => a.id === instrumentId);
-      code = 'FIELD INSTRUMENT  /  ' + siteBy(localSite).name;
+      code = siteBy(localSite).name;
       title = act?.name || '现场仪器';
       html = '<div id="instrument"></div>';
     } else if (menu === 'map') {
-      code = 'REGIONAL SURVEY  /  07';
+      code = '巡护图册';
       title = '区域地图';
       html = mapPanel();
     } else if (menu === 'journal') {
-      code = 'RANGER LOG  /  07';
+      code = '巡护员档案';
       title = '生存手记';
       html = journalPanel();
     } else if (menu === 'bag') {
-      code = 'FIELD KIT  /  07';
+      code = '随身物资';
       title = '巡护背包';
       html = bagPanel();
+    } else if (menu === 'credits') {
+      code = '灰潮';
+      title = '制作与鸣谢';
+      html =
+        '<p>场景以木刻的阴影和盐渍的留白绘制。角色、建筑与仪器为游戏专门制作。标题与地区扉页使用生成式插画。部分场景树木、舟车与建筑也采用定制插画转制的像素图块。</p><h3 class="subhead">音乐与声音</h3><div class="credits-list">' +
+        (FieldAudio.credits || [])
+          .map(
+            (c) =>
+              '<article><b>' +
+              esc(c.title) +
+              '</b><p>' +
+              esc(c.author) +
+              ' · ' +
+              esc(c.license) +
+              '</p><small>' +
+              esc(c.changes || '') +
+              '</small><div><a href="' +
+              esc(c.source) +
+              '" target="_blank" rel="noopener">原作出处</a> · <a href="' +
+              esc(c.licenseUrl) +
+              '" target="_blank" rel="noopener">许可正文</a></div></article>',
+          )
+          .join('') +
+        '</div>';
     } else if (menu === 'settings') {
-      code = 'FIELD SYSTEM  /  PAUSED';
+      code = '现场已暂停';
       title = '设置与暂停';
       html = settingsPanel();
     } else if (menu === 'reset') {
-      code = 'FIELD SYSTEM';
+      code = '进度管理';
       title = '重新开始巡护';
       html =
         '<p>新一轮巡护将替换这台浏览器里的当前进度，从第一天早上的营地交接开始。</p><div class="button-row"><button class="solid" data-open="settings">保留当前进度</button><button class="outline" data-restart>开始新的一轮</button></div>';
     } else if (menu === 'down') {
-      code = 'RESCUE LOG';
+      code = '巡护记录';
       title = '值守中断';
       html =
         '<p class="closing">巡线人沿着你留下的路标找到了你。你需要回营地接受照料，三小时后重新出发。</p><div class="button-row"><button class="solid" data-recover>接受救援</button></div>';
     } else if (menu === 'ending') {
       const e = Game.ending(s);
-      code = 'EPILOGUE  /  河口盆地';
+      code = '河口盆地';
       title = e.title;
       html =
         '<span class="ending-mark">终 章</span><p class="closing">' +
@@ -766,14 +919,19 @@
     body.scrollTop = 0;
     paintIcons(body);
     paintGear(body);
-    if (menu === 'map' && sub === 'chart') World.drawMap($('#big-map'), s, true, chosenSite);
+    if (menu === 'map' && sub === 'chart') World.drawMap($('#big-map'), s, true, chosenSite, mapRegion);
     if (menu === 'instrument')
       releaseInstrument = Instruments.mount(
         $('#instrument'),
         instrumentId,
         () => {
           menu = 'site';
-          applyResult(Game.act(s, localSite, instrumentId), 'success');
+          perform(
+            instrumentId,
+            Game.actions(s, localSite).find((a) => a.id === instrumentId),
+            () => Game.act(s, localSite, instrumentId),
+            'radio',
+          );
         },
         () => {
           menu = 'site';
@@ -790,6 +948,51 @@
         preventScroll: true,
       });
     }
+  }
+  function finishMotion() {
+    if (!motion) return;
+    const callback = motion.finish;
+    motion = null;
+    $('#performance').hidden = true;
+    $('#field-hud').hidden = atTitle;
+    if (menu) overlay.hidden = false;
+    callback();
+  }
+  function animationFor(id, action) {
+    if (['rest', 'treat', 'field_rest'].includes(id)) return 'rest';
+    if (id === 'water') return 'drink';
+    if (id === 'bandage') return 'bandage';
+    if (
+      /修|制作|建|组装|补|引水|泵闸|扳道/.test(action?.name || '') ||
+      ['mend', 'prime', 'clear'].includes(id)
+    )
+      return 'repair';
+    if (/采|收|挖|取|割|捞|种|植/.test(action?.name || '') || action?.type === '采集') return 'gather';
+    return 'observe';
+  }
+  function perform(id, entry, callback, fx = 'success', actionOverride) {
+    if (motion || crossing) return;
+    const result = callback();
+    if (!result.ok || prefs.reduce) {
+      applyResult(result, fx);
+      return;
+    }
+    save();
+    heldKeys.clear();
+    resetStick();
+    stopRoute();
+    overlay.hidden = true;
+    $('#field-hud').hidden = true;
+    const status = $('#performance');
+    status.textContent = entry?.name || Game.items[id]?.name || '巡护';
+    status.hidden = false;
+    s.player.walk = 0;
+    motion = {
+      start: performance.now(),
+      duration: 1080,
+      action: actionOverride || animationFor(id, entry),
+      finish: () => applyResult(result, fx),
+    };
   }
   function applyResult(result, fx = 'use') {
     refresh();
@@ -811,7 +1014,8 @@
     } else notice(result.message);
   }
   function useKit(id) {
-    if (Game.items[id]?.usable) applyResult(Game.use(s, id), id === 'water' ? 'water' : 'use');
+    if (Game.items[id]?.usable)
+      perform(id, Game.items[id], () => Game.use(s, id), id === 'water' ? 'water' : 'use');
     else {
       selectedItem = id;
       open('bag', 'items');
@@ -860,12 +1064,6 @@
     if (b.dataset.menu === 'map') chosenSite = currentMapTarget;
     open(b.dataset.menu);
   };
-  $('#slots').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.kit) useKit(b.dataset.kit);
-    else open('bag');
-  };
   overlay.onclick = (e) => {
     if (e.target === overlay) close();
   };
@@ -876,6 +1074,8 @@
     $('#' + option + '-value').textContent = e.target.value + '%';
     if (option === 'volume') FieldAudio.setVolume(prefs.volume);
     savePrefs();
+    if (option === 'music') FieldAudio.setMusicVolume(prefs.music);
+    if (option === 'effects') FieldAudio.setEffectsVolume(prefs.effects);
     if (option === 'zoom') draw();
   });
   body.addEventListener('click', (e) => {
@@ -891,6 +1091,19 @@
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;
+    if (d.region || d.guideRegion) {
+      if (d.region) {
+        mapRegion = d.region;
+        chosenSite = sitesIn(mapRegion)[0].id;
+      } else guideRegion = d.guideRegion;
+      renderPanel();
+      audio('click');
+      return;
+    }
+    if ('title' in d) {
+      showTitle();
+      return;
+    }
     if (d.sub) {
       lastResult = '';
       sub = d.sub;
@@ -905,19 +1118,32 @@
     } else if (d.go) {
       const site = siteBy(d.go);
       close();
-      routeTo(site, site.id, true);
+      regionTravel(site);
     } else if (d.act) {
       if (globalThis.Instruments?.has(d.act)) {
         instrumentId = d.act;
         open('instrument');
-      } else applyResult(Game.act(s, localSite, d.act), 'success');
+      } else
+        perform(
+          d.act,
+          Game.actions(s, localSite).find((a) => a.id === d.act),
+          () => Game.act(s, localSite, d.act),
+        );
     } else if (d.item) {
       selectedItem = d.item;
       lastResult = '';
       renderPanel();
       audio('click');
-    } else if (d.use) applyResult(Game.use(s, d.use), d.use === 'water' ? 'water' : 'use');
-    else if (d.craft) applyResult(Game.craft(s, d.craft), 'craft');
+    } else if (d.use)
+      perform(d.use, Game.items[d.use], () => Game.use(s, d.use), d.use === 'water' ? 'water' : 'use');
+    else if (d.craft)
+      perform(
+        d.craft,
+        Game.recipes(s).find((r) => r.id === d.craft),
+        () => Game.craft(s, d.craft),
+        'craft',
+        'repair',
+      );
     else if (d.option) {
       if (d.option === 'sound') setSound(!prefs.sound);
       else prefs[d.option] = !prefs[d.option];
@@ -946,21 +1172,51 @@
       draw();
     }
   });
-  scene.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || menu || s.downed) return;
-    scene.focus({ preventScroll: true });
-    const dst = World.goalAt(scene, e.clientX, e.clientY);
+  function tapGround(x, y) {
+    const dst = World.goalAt(scene, x, y);
     if (!dst) return;
     const id = dst.siteId || null;
     if (id && siteBy(id) && Math.hypot(s.player.x - siteBy(id).x, s.player.y - siteBy(id).y) < 1.5) {
       interact(id);
       return;
     }
-    routeTo(dst, id, !!id);
+    routeTo(dst, id, Boolean(id));
     audio('click');
-  });
+  }
+  let press = null;
+  scene.onpointerdown = (e) => {
+    if (e.button !== 0 || menu || s.downed || atTitle || motion) return;
+    scene.focus({ preventScroll: true });
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, dragged: false };
+    scene.setPointerCapture(e.pointerId);
+  };
+  scene.onpointermove = (e) => {
+    if (!press || e.pointerId !== press.id || e.pointerType === 'mouse') return;
+    const dx = e.clientX - press.x,
+      dy = e.clientY - press.y,
+      len = Math.hypot(dx, dy);
+    if (!press.dragged && len < 9) return;
+    if (!press.dragged) {
+      press.dragged = true;
+      stopRoute();
+      pad.style.left = press.x + 'px';
+      pad.style.top = press.y + 'px';
+      pad.hidden = false;
+    }
+    const scale = Math.max(23, len);
+    stick = { x: dx / scale, y: dy / scale };
+    pad.firstElementChild.style.transform = 'translate(' + stick.x * 19 + 'px,' + stick.y * 19 + 'px)';
+  };
+  scene.onpointerup = (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    const tapped = !press.dragged;
+    resetStick();
+    if (tapped) tapGround(e.clientX, e.clientY);
+  };
+  scene.onpointercancel = () => resetStick();
   const directionKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
   document.addEventListener('keydown', (e) => {
+    if ((atTitle && !menu) || motion || crossing) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     const key = e.key.toLowerCase();
     if (key === 'escape') {
@@ -1028,31 +1284,11 @@
   });
   document.addEventListener('keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
   const pad = $('#touch-pad');
-  let padPointer = null;
   function resetStick() {
-    padPointer = null;
+    press = null;
     stick = { x: 0, y: 0 };
-    pad.firstElementChild.style.transform = '';
+    pad.hidden = true;
   }
-  function dragStick(e) {
-    if (e.pointerId !== padPointer) return;
-    const r = pad.getBoundingClientRect(),
-      dx = (e.clientX - r.left - r.width / 2) / 22,
-      dy = (e.clientY - r.top - r.height / 2) / 22;
-    const scale = Math.max(1, Math.hypot(dx, dy));
-    stick = { x: dx / scale, y: dy / scale };
-    pad.firstElementChild.style.transform = 'translate(' + stick.x * 16 + 'px,' + stick.y * 16 + 'px)';
-  }
-  pad.onpointerdown = (e) => {
-    if (menu) return;
-    padPointer = e.pointerId;
-    pad.setPointerCapture(e.pointerId);
-    stopRoute();
-    dragStick(e);
-  };
-  pad.onpointermove = dragStick;
-  pad.onpointerup = resetStick;
-  pad.onpointercancel = resetStick;
   document.addEventListener('visibilitychange', () => {
     heldKeys.clear();
     resetStick();
@@ -1069,6 +1305,8 @@
   const activateAudio = () => {
     if (prefs.sound) {
       FieldAudio.setVolume(prefs.volume);
+      FieldAudio.setMusicVolume?.(prefs.music);
+      FieldAudio.setEffectsVolume?.(prefs.effects);
       FieldAudio.setEnabled(true);
     }
     window.removeEventListener('pointerdown', activateAudio, true);
@@ -1076,6 +1314,81 @@
   };
   window.addEventListener('pointerdown', activateAudio, true);
   window.addEventListener('keydown', activateAudio, true);
+  function showTitle() {
+    if (motion) finishMotion();
+    save();
+    close(true);
+    stopRoute();
+    atTitle = true;
+    $('#field-hud').hidden = true;
+    $('#title-screen').hidden = false;
+    $('#begin').firstChild.textContent = started ? '继续巡护 ' : '开始巡护 ';
+    $('#begin').focus({ preventScroll: true });
+    refresh();
+  }
+  async function enterField() {
+    const firstRun = !started;
+    if ($('#begin').disabled) return;
+    $('#begin').disabled = true;
+    if (!PrintArt.terrain(currentRegion())) $('#begin').firstChild.textContent = '展开地图 ';
+    await PrintArt.prepare(currentRegion());
+    $('#begin').disabled = false;
+    atTitle = false;
+    started = true;
+    $('#title-screen').hidden = true;
+    $('#field-hud').hidden = false;
+    if (prefs.sound) {
+      FieldAudio.setVolume(prefs.volume);
+      FieldAudio.setMusicVolume?.(prefs.music);
+      FieldAudio.setEffectsVolume?.(prefs.effects);
+      FieldAudio.setEnabled(true);
+    }
+    lastFrame = 0;
+    refresh();
+    draw();
+    scene.focus({ preventScroll: true });
+    if (s.downed) open('down');
+    else if (firstRun)
+      notice(
+        matchMedia('(pointer:coarse)').matches
+          ? '轻点地面行走，按住拖动控制方向。'
+          : '点击地面或用方向键移动，按 E 与营地交互。',
+      );
+  }
+  $('#begin').onclick = enterField;
+  $('#cover-credits').onclick = () => open('credits');
+  globalThis.AshtideApp = {
+    back() {
+      if (crossing) return true;
+      if (motion) {
+        finishMotion();
+        return true;
+      }
+      if (menu) {
+        if (menu === 'instrument') {
+          menu = 'site';
+          renderPanel();
+        } else close();
+        return true;
+      }
+      if (atTitle) return false;
+      if (route) stopRoute();
+      else open('settings');
+      return true;
+    },
+    suspend() {
+      suspended = true;
+      heldKeys.clear();
+      resetStick();
+      FieldAudio.pause(true);
+      save();
+    },
+    resume() {
+      suspended = false;
+      lastFrame = 0;
+      FieldAudio.pause(false);
+    },
+  };
   function draw() {
     World.render(scene, s, {
       time: fieldTime,
@@ -1084,12 +1397,14 @@
       targetId: currentMapTarget,
       waypoint: route,
       reducedMotion: prefs.reduce,
+      action: motion?.action,
+      actionPhase: motion ? clamp((performance.now() - motion.start) / motion.duration, 0, 1) : 0,
     });
   }
   function frame(now) {
     const dt = lastFrame ? clamp((now - lastFrame) / 1000, 0, 0.12) : 0;
     lastFrame = now;
-    if (!document.hidden && !menu && !s.downed) {
+    if (!atTitle && !suspended && !crossing && !motion && !document.hidden && !menu && !s.downed) {
       fieldTime += dt;
       const ox = s.player.x,
         oy = s.player.y;
@@ -1134,7 +1449,11 @@
         open('down');
       }
     }
-    if (!document.hidden) {
+    if (!atTitle && !suspended && !document.hidden) {
+      if (motion) {
+        draw();
+        if (now - motion.start >= motion.duration) finishMotion();
+      }
       if (now - lastHud > 350) {
         refresh();
         lastHud = now;
@@ -1149,14 +1468,13 @@
     requestAnimationFrame(frame);
   }
   const resize = new ResizeObserver(() => {
-    draw();
-    World.drawMap($('#minimap'), s, false);
-    if (menu === 'map' && sub === 'chart') World.drawMap($('#big-map'), s, true, chosenSite);
+    if (!atTitle) draw();
+
+    if (menu === 'map' && sub === 'chart') World.drawMap($('#big-map'), s, true, chosenSite, mapRegion);
   });
   initHud();
-  draw();
+  PrintArt.prepare(currentRegion());
   resize.observe($('#stage'));
   flashEnd = Game.ending(s)?.id || '';
-  if (s.downed) open('down');
   requestAnimationFrame(frame);
 })();

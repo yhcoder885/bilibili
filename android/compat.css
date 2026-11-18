@@ -1,0 +1,33 @@
+/* Chromium 66 in factory Android 9 predates CSS inset and math functions. */
+@supports not (inset:0) {
+  .hud,#overlay,#title-screen,#cover-art,.cover-shade,.region-card img {top:0;right:0;bottom:0;left:0;}
+}
+@supports not (width:min(100%,710px)) {
+  .cover-copy {left:7.5vw;}
+  .title-name h1 {font:900 90px/1.18 var(--serif);}
+  .title-name>span {font:500 13px var(--mono);}
+  .cover-copy p {font:500 15px/1.9 var(--serif);}
+  .field-head {top:16px;left:20px;right:20px;}
+  .field-foot {bottom:18px;width:calc(100% - 30px);max-width:570px;}
+  .travel,#survivor-status {top:15px;}
+  #performance,#notice {bottom:114px;max-width:88%;}
+  #overlay {padding:14px;align-items:center;justify-items:center;}
+  #dialog {width:100%;max-width:710px;}
+  #dialog[data-kind=map] {max-width:860px;}
+  #dialog[data-kind=settings],#dialog[data-kind=reset],#dialog[data-kind=ending],#dialog[data-kind=down] {max-width:520px;}
+  @media (max-width:650px) {
+    .cover-copy {left:8%;}
+    .title-name h1 {font-size:80px;}
+    .title-name>span {font-size:11px;}
+    .cover-copy p {font-size:13px;}
+    .field-head {top:9px;left:9px;right:9px;}
+    .field-foot {bottom:8px;width:calc(100% - 16px);}
+    .travel {top:68px;}
+    #overlay {padding:8px 6px;}
+  }
+  @media (max-height:530px) and (orientation:landscape) {
+    .title-name h1 {font-size:64px;}
+    .field-head {top:6px;}
+    .field-foot {bottom:5px;width:calc(100% - 20px);max-width:410px;}
+  }
+}

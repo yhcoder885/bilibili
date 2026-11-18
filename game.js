@@ -2,7 +2,8 @@
 (() => {
   'use strict';
 
-  const VERSION = 2;
+  const Field = globalThis.FieldEcology;
+  const VERSION = 3;
   const SAVE_KEY = 'ashtide.field-save';
   const BACKUP_KEY = SAVE_KEY + '.previous';
   const DAY = 1440;
@@ -129,16 +130,16 @@
     if (lasting) s.records.unshift({...entry});
   }
 
-  function startPoint() {
-    const start = globalThis.World?.start;
-    return {x: Number.isFinite(start?.x) ? start.x : 44, y: Number.isFinite(start?.y) ? start.y : 44, walk: 0, facing: 1};
+  function startPoint(region = 'basin') {
+    const start = globalThis.World?.startFor?.(region) || globalThis.World?.start;
+    return {x: Number.isFinite(start?.x) ? start.x : 44, y: Number.isFinite(start?.y) ? start.y : 44, walk: 0, facing: 1, dir: 4};
   }
 
   function create() {
     const bag = Object.fromEntries(Object.keys(items).map(id => [id, 0]));
     Object.assign(bag, {water: 2, ration: 2, bandage: 1, scrap: 2});
     const s = {
-      version: VERSION, player: startPoint(), clock: START_TIME, weather: '薄雾',
+      version: VERSION, region: 'basin', field: Field.fresh(), player: startPoint(), clock: START_TIME, weather: '薄雾',
       stats: {health: 86, water: 74, food: 68, energy: 81},
       eco: {water: 63, plants: 54, wildlife: 38, pollution: 46}, bag,
       flags: {}, lastPlant: -DAY, lastSurveyDay: 0, stocks: Object.fromEntries(Object.entries(supplies).map(([id, def]) => [id, def.max])),
@@ -149,26 +150,27 @@
     return s;
   }
 
-  const weatherCycle = ['低云', '薄雾', '晴朗', '干热', '薄雾', '小雨', '低云', '灰风', '小雨', '晴朗', '薄雾', '低云'];
-  const weatherAt = minutes => weatherCycle[Math.floor(minutes / 360) % weatherCycle.length];
+  const weatherAt = minutes => Field.weatherAt('basin',minutes);
 
   function changeEco(s, changes) {
     for (const [id, amount] of Object.entries(changes)) s.eco[id] = limit(s.eco[id] + amount);
   }
 
   function drift(s, duration, walking) {
-    const rain = s.weather === '小雨';
-    const heat = s.weather === '干热';
-    const dust = s.weather === '灰风';
+    const homeWeather = weatherAt(s.clock);
+    const rain = homeWeather === '小雨';
+    const heat = homeWeather === '干热';
+    const dust = homeWeather === '灰风';
+    const localWeather = Field.weatherAt(s.region,s.clock);
     const night = time(s).isNight;
     const hours = duration / 60;
     const active = walking ? 1 : 0;
-    const waterRate = 5.1 + active * 1.7 + (heat ? 2.1 : 0);
+    const waterRate = 5.1 + active * 1.7 + (localWeather === '干热' ? 2.1 : 0);
     const foodRate = 3.75 + active * 1.05;
-    const energyRate = 3.1 + active * (night ? 4.1 : 2.9) + (dust ? 0.75 : 0);
+    const energyRate = 3.1 + active * (night ? 4.1 : 2.9) + (localWeather === '灰风' ? 0.75 : 0);
     const emptyHours = (value, rate) => Math.max(0, hours - value / rate);
     const damage = 7 * emptyHours(s.stats.water, waterRate) + 4 * emptyHours(s.stats.food, foodRate) +
-      1.5 * emptyHours(s.stats.energy, energyRate) + (dust && walking ? hours * 0.55 : 0);
+      1.5 * emptyHours(s.stats.energy, energyRate) + (localWeather === '灰风' && walking ? hours * 0.55 : 0);
     s.stats.health = limit(s.stats.health - damage);
     s.stats.water = limit(s.stats.water - hours * waterRate);
     s.stats.food = limit(s.stats.food - hours * foodRate);
@@ -197,9 +199,10 @@
       const boundary = (Math.floor(s.clock / 60) + 1) * 60;
       const span = Math.min(remaining, boundary - s.clock);
       drift(s, span, walking);
+      Field.drift(s, span);
       s.clock += span;
       remaining -= span;
-      const weather = weatherAt(s.clock);
+      const weather = Field.weatherAt(s.region,s.clock);
       if (weather !== s.weather) {
         s.weather = weather;
         record(s, '天气转变', '风向变了。眼下的天气是' + weather + '。', '天气', false);
@@ -272,6 +275,8 @@
   }
 
   function actions(s, site) {
+    if (Field.regionOf(site) !== s.region) return [];
+    if (Object.hasOwn(Field.sites,site)) return Field.localActions(s,site);
     if (!Object.hasOwn(sites, site)) return [];
     const list = [];
     if (!s.endingId) {
@@ -330,7 +335,7 @@
     if (site === 'sluice') list.push(action(s, 'clear', '清捞闸口浮灰', '捞起栅前沉渣，降低流域污染。', '生存', 24,
       s.eco.pollution < 4 ? '眼下闸口已经清净' : ''));
     if (!s.flags['note_' + site]) list.push(action(s, 'inspect', '查看现场痕迹', '细看身边被人留下的物件，把见闻记入日志。', '见闻', 3));
-    return list;
+    return list.concat(Field.localActions(s,site));
   }
 
   function recipes(s) {
@@ -381,9 +386,10 @@
   function act(s, site, id) {
     const entry = actions(s, site).find(a => a.id === id);
     if (!entry || !entry.available) return fail(entry?.reason || '此刻没有这项行动。');
-    const fieldWork = ['sample', 'trace', 'manifest', 'gauge', 'prime', 'clear', 'replant'].includes(id) || entry.type === '采集';
+    const fieldWork = ['sample', 'trace', 'manifest', 'gauge', 'prime', 'clear', 'replant'].includes(id) || entry.type === '采集' || entry.type === '野外作业';
     tick(s, entry.minutes, fieldWork);
     if (s.downed) return fail('行动中断，巡线人已赶到。');
+    if (entry.regional) return success(Field.apply(s,site,entry,record,addItem,items));
     if (Object.hasOwn(story, id)) {
       s.flags[id] = true;
       const narrative = story[id][2];
@@ -465,6 +471,7 @@
   function recover(s) {
     if (!s.downed) return fail('你仍然可以行动。');
     s.downed = false;
+    s.region = 'basin';
     s.stats = {health: 55, water: 55, food: 48, energy: 62};
     tick(s, 180);
     s.player = startPoint();
@@ -493,6 +500,9 @@
         !Number.isInteger(raw.version) || raw.version < 1 || raw.version > VERSION) return null;
     const s = create();
     s.clock = finite(raw.clock, START_TIME, 0, 1e8);
+    s.region = Field.ids.includes(raw.region) ? raw.region : 'basin';
+    s.field = Field.restore(raw.field,s.clock);
+    s.player = startPoint(s.region);
     s.lastPlant = finite(raw.lastPlant, -DAY, -DAY, s.clock);
     s.lastSurveyDay = Math.floor(finite(raw.lastSurveyDay, 0, 0, time(s).day));
     for (const key of [...Object.keys(facilities), ...Object.keys(birds)]) {
@@ -508,10 +518,11 @@
     if (raw.player && typeof raw.player === 'object') {
       const {x, y} = raw.player;
       const suitable = Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 1024 && Math.abs(y) < 1024 &&
-        (!globalThis.World?.validPosition || globalThis.World.validPosition(x, y));
+        (!globalThis.World?.validPosition || globalThis.World.validPosition(x, y, s.region));
       if (suitable) Object.assign(s.player, {x, y});
       s.player.walk = finite(raw.player.walk, 0, 0, 1e12);
       s.player.facing = raw.player.facing === -1 ? -1 : 1;
+      s.player.dir = Math.floor(finite(raw.player.dir,4,0,7));
     }
     for (const key of [...Object.keys(story), 'mend', 'deliver', ...Object.keys(sites).map(id => 'note_' + id)]) {
       if (raw.flags?.[key] === true) s.flags[key] = true;
@@ -524,9 +535,9 @@
     }
     s.downed = raw.downed === true || s.stats.health <= 0;
     if (s.downed) s.stats.health = 0;
-    s.weather = weatherAt(s.clock);
+    s.weather = Field.weatherAt(s.region,s.clock);
     const log = cleanEntries(raw.log, 64);
-    const records = cleanEntries(raw.records, 128);
+    const records = cleanEntries(raw.records, 256);
     if (log.length) s.log = log;
     if (records.length) s.records = records;
     return s;
@@ -554,5 +565,6 @@
   }
 
   globalThis.Game = {create, tick, actions, act, recipes, craft, use, objective, journal, sidequests, projects, time,
-    ending, recover, load, save, items, chapters, sites, endings, version: VERSION};
+    fieldGuide: Field.guide, ecologyAt: Field.ecologyAt, ending, recover, load, save, items, chapters,
+    sites: {...sites,...Field.sites}, endings, version: VERSION};
 })();

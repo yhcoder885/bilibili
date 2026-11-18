@@ -1,275 +1,322 @@
-// Ash Tide soundscape. All sounds are synthesized locally with the Web Audio API.
+// Offline soundtrack and foley for Ash Tide. Each bus has exactly one media element.
+// Direct media playback works on file:// and Android WebView without fetch or CORS.
 (() => {
   'use strict';
 
   const doc = globalThis.document;
-  const AudioEngine = globalThis.AudioContext || globalThis.webkitAudioContext;
+  const CC4 = 'https://creativecommons.org/licenses/by/4.0/';
+  const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+  const oga = 'https://opengameart.org/content/';
+  const mac = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
+  const scott = 'https://www.scottbuckley.com.au/library/';
+  const credit = (id, title, author, source, licenseUrl, changes) => Object.freeze({
+    id, title, author, source, licenseUrl,
+    license: licenseUrl === CC0 ? 'CC0 1.0' : 'CC BY 4.0', changes
+  });
+  const scores = [
+    credit('snowfall', 'Snowfall', 'Scott Buckley', scott + 'snowfall/', CC4, '节选 0:04–2:06，调整响度和淡入淡出，转码。'),
+    credit('undertow', 'Undertow', 'Scott Buckley', scott + 'undertow/', CC4, '节选 0:19–2:17，调整响度和淡入淡出，转码。'),
+    credit('cities', 'Floating Cities', 'Kevin MacLeod (incompetech.com)', mac + 'Floating%20Cities.mp3', CC4, '节选 0:04–2:06，调整响度和淡入淡出，转码。'),
+    credit('dawn', 'Lightless Dawn', 'Kevin MacLeod (incompetech.com)', mac + 'Lightless%20Dawn.mp3', CC4, '节选 0:28–2:30，调整响度和淡入淡出，转码。'),
+    credit('dreams', 'Dreams Become Real', 'Kevin MacLeod (incompetech.com)', mac + 'Dreams%20Become%20Real.mp3', CC4, '节选 0:07–2:12，调整响度和淡入淡出，转码。')
+  ];
+  const recordings = [
+    credit('rain', 'Rain (loopable)', 'Ylmir', oga + 'rain-loopable', CC0, '窗边雨录音，选取 1.ogg 并处理循环接缝。'),
+    credit('birds', 'Ambient Bird Sounds', 'isaiah658', oga + 'ambient-bird-sounds', CC0, '相机录制的鸟群，节选并处理循环接缝。'),
+    credit('shore', 'Sea and river wave sounds', 'RandomMind', oga + 'sea-and-river-wave-sounds', CC0, '节选维斯瓦河实地录制的拍岸声，处理循环接缝。'),
+    credit('wind', 'Strong Wind Blowing', 'Flixberry Entertainment', oga + 'strong-wind-blowing', CC4, '节选风声，处理循环接缝。'),
+    credit('embers', 'Fireplace Sound Loop', 'PagDev', oga + 'fireplace-sound-loop', CC0, '节选壁炉声制作营火循环和添柴声。'),
+    credit('footsteps', 'Fantozzi’s Footsteps (Grass/Sand & Stone)', 'Fantozzi；qubodup 分切整理', oga + 'fantozzis-footsteps-grasssand-stone', CC0, '选取沙地和石地各一组左右脚，调整增益并转码。'),
+    credit('workshop', '68 Workshop Sounds', 'bart (OpenGameArt)', oga + '68-workshop-sounds', CC0, '从车库工具录音中裁取棘轮、锤击、刮擦、木拍和金属敲击。'),
+    credit('water', 'Water Splash and Sand Footsteps', 'Peludo / RNAn (rnan.itch.io)', oga + 'water-splash-and-sand-footsteps', CC0, '节选 splash1，裁去前后静音。'),
+    credit('radio', 'Frequency Static Sound Effects', 'bretbernhoft', oga + 'frequency-static-sound-effects', CC0, '节选 static1，无人声，缩短并淡入淡出。')
+  ];
+  const effectIds = 'water radio craft use open close rustle tap success fail spark sand-l sand-r stone-l stone-r'.split(' ');
+  const mediaIds = [...scores.map(s => s.id), 'birds', 'rain', 'wind', 'embers', 'shore', ...effectIds];
+  const path = id => 'assets/audio/' + id + '.mp3';
+  const mediaUrl = id => globalThis.ASHTIDE_MEDIA?.[path(id)] || path(id);
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const now = () => performance.now() / 1000;
   const random = (min, max) => min + Math.random() * (max - min);
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const voices = new Set();
-  let enabled = false, paused = false, volume = 0.65;
-  let ctx, output, noise, wind, mist, timer, nextCall, nextRadio;
-  let lastStep = -1, stepSide = 0;
-  let conditions = { weather: '', clock: 500, eco: {}, siteId: '' };
+  const prefs = { master: 0.65, music: 0.83, effects: 0.85 };
+  const playlists = {
+    shelter: ['snowfall', 'dreams'], marsh: ['dreams', 'undertow'], industry: ['cities', 'dawn'],
+    coast: ['undertow', 'snowfall'], kiln: ['dawn', 'cities'], forest: ['dreams', 'snowfall'],
+    weather: ['undertow', 'cities'], night: ['dawn', 'undertow'],
+    share: ['snowfall'], town: ['undertow'], restored: ['dreams']
+  };
 
-  function wanted() {
-    return enabled && !paused && !doc?.hidden;
-  }
-
-  function makeNoise() {
-    const length = Math.round(ctx.sampleRate * 4.73);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = random(-1, 1);
-    return buffer;
-  }
-
-  // Each source owns its processing chain. Ended and interrupted voices share cleanup.
-  function voice(source, nodes, start, end, offset = 0) {
-    const chain = [source, ...nodes];
-    chain.forEach((node, i) => node.connect(chain[i + 1] || output));
-    function release() {
-      if (!voices.delete(stop)) return;
-      source.onended = null;
-      chain.forEach(node => node.disconnect());
+  let scene = { clock: 500, weather: '', eco: {}, region: '', siteId: '', menu: '', endingId: '' };
+  let enabled = false, paused = false, timer, music, field, foley;
+  let sceneKey = '', sceneSince = 0, endingUntil = 0, nextMusic = 0, nextRadio = 0;
+  let lastMusic = '', lastMusicScene = '', stepSide = 0, lastStep = -1, duckUntil = 0, heldAt = null;
+  const failures = new Map();
+  const wanted = () => enabled && !paused && !doc?.hidden;
+  const hearing = () => wanted() && prefs.master > 0;
+  const area = () => {
+    const r = scene.region;
+    return [scene.siteId, typeof r === 'string' ? r : r?.id, r?.name].filter(Boolean).join(' ');
+  };
+  const industrial = () => /station|yard|relay|works|factory|rail|kiln|power|foundry|泵|厂|窑|工业|货场|拆解|中继|铁轨|铁路|仓栈/i.test(area());
+  const night = () => {
+    const hour = (Number(scene.clock) % 1440 + 1440) % 1440 / 60;
+    return hour < 5.5 || hour >= 19;
+  };
+  function scoreFor(t) {
+    if (scene.endingId && (scene.menu === 'ending' || endingUntil > t)) {
+      return scene.endingId === 'share' ? 'share' : scene.endingId === 'town' ? 'town' : 'restored';
     }
-    function stop() {
-      source.stop();
-      release();
+    if (['title', 'main', 'home'].includes(scene.menu)) return 'shelter';
+    if (night()) return 'night';
+    if (/雨|灰风|暴风|尘/.test(scene.weather)) return 'weather';
+    if (/coast|海堤/.test(area())) return 'coast';
+    if (/kiln|窑/.test(area())) return 'kiln';
+    if (/forest|杉/.test(area())) return 'forest';
+    if (industrial()) return 'industry';
+    if (/camp|clinic|village|settlement|营地|聚落|诊所|巡护屋/i.test(area())) return 'shelter';
+    return 'marsh';
+  }
+
+  function fieldFor() {
+    if (['title', 'main', 'home'].includes(scene.menu)) return 'wind';
+    if (/雨/.test(scene.weather)) return 'rain';
+    if (/coast|海堤/.test(area())) return 'shore';
+    if (/camp|营地/i.test(area())) return 'embers';
+    if (night() || /风|尘/.test(scene.weather) || industrial()) return 'wind';
+    return Number(scene.eco?.wildlife ?? 55) >= 32 ? 'birds' : 'wind';
+  }
+
+  function lane() {
+    const el = new Audio();
+    el.preload = 'none';
+    el.volume = 0;
+    return { el, id: '', serial: 0, start: 0, fadeAt: null, level: 0, importance: 0, blocked: false };
+  }
+
+  function clear(bus, release = false) {
+    if (!bus) return;
+    bus.serial++;
+    bus.el.pause();
+    bus.el.volume = 0;
+    bus.id = '';
+    bus.fadeAt = null;
+    bus.level = 0;
+    if (release && bus.el.hasAttribute('src')) {
+      bus.el.removeAttribute('src');
+      bus.el.load();
     }
-    voices.add(stop);
-    source.onended = release;
-    if (source.buffer) source.start(start, offset);
-    else source.start(start);
-    if (end !== undefined) source.stop(end);
   }
 
-  function envelope(time, duration, peak, attack) {
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.00001, time);
-    gain.gain.exponentialRampToValueAtTime(peak, time + attack);
-    gain.gain.exponentialRampToValueAtTime(0.00001, time + duration);
-    return gain;
+  function play(bus, id, level, loop = false) {
+    if (!id || bus.blocked || (failures.get(id) || 0) > now()) return false;
+    clear(bus);
+    bus.el.src = mediaUrl(id);
+    bus.el.loop = loop;
+    bus.id = id;
+    bus.level = level;
+    bus.start = now();
+    if (bus === foley) bus.el.volume = clamp(prefs.master * prefs.effects * level);
+    startElement(bus);
+    return true;
   }
 
-  function tone(time, duration, hz, endHz, amplitude, type = 'sine', attack = 0.012) {
-    const osc = ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(hz, time);
-    osc.frequency.exponentialRampToValueAtTime(endHz, time + duration);
-    voice(osc, [envelope(time, duration, amplitude, attack)], time, time + duration);
+  function startElement(bus) {
+    const token = bus.serial, id = bus.id;
+    bus.el.play().catch(error => {
+      if (token !== bus.serial) return;
+      clear(bus);
+      if (error?.name === 'NotAllowedError') {
+        bus.blocked = true;
+        listen(true);
+      } else if (error?.name !== 'AbortError') {
+        failures.set(id, now() + 30);
+      }
+    });
   }
 
-  function air(time, duration, hz, q, amplitude, attack = 0.008) {
-    const source = ctx.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = hz;
-    filter.Q.value = q;
-    voice(source, [filter, envelope(time, duration, amplitude, attack)], time, time + duration, random(0, noise.duration));
+  function chooseMusic(key) {
+    const choices = playlists[key].filter(id => !(failures.get(id) > now()));
+    if (lastMusicScene === key && choices[0] === lastMusic && choices.length > 1) return choices[1];
+    return choices[0];
   }
 
-  function bed(type, hz, q, rate) {
-    const source = ctx.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    source.playbackRate.value = rate;
-    const filter = ctx.createBiquadFilter();
-    filter.type = type;
-    filter.frequency.value = hz;
-    filter.Q.value = q;
-    const level = ctx.createGain();
-    level.gain.value = 0;
-    voice(source, [filter, level], ctx.currentTime, undefined, random(0, noise.duration));
-    return { filter, level };
-  }
-
-  function metal(time, hz, volume) {
-    tone(time, 0.55, hz, hz * 0.99, volume);
-    tone(time + 0.006, 0.31, hz * 2.71, hz * 2.68, volume * 0.46);
-    tone(time, 0.15, hz * 4.13, hz * 4.08, volume * 0.19);
-  }
-
-  function crackle(time) {
-    air(time, random(0.026, 0.075), random(900, 2400), 0.6, random(0.025, 0.065), 0.002);
-  }
-
-  function radio(time, amplitude) {
-    air(time, 0.65, 1550, 3.1, amplitude * 1.7, 0.06);
-    tone(time + 0.08, 0.12, 875, 821, amplitude * 0.42, 'triangle');
-    tone(time + 0.28, 0.18, 716, 704, amplitude * 0.32, 'triangle');
-  }
-
-  function bird(time, night) {
-    const pitch = night ? random(490, 670) : random(1550, 2200);
-    tone(time, 0.24, pitch, pitch * (night ? 0.82 : 1.22), 0.014, 'sine', 0.06);
-    tone(time + random(0.22, 0.33), 0.22, pitch * 1.12, pitch * 0.94, 0.011, 'sine', 0.05);
-  }
-
-  function drift() {
-    if (!wind || !wanted()) return;
-    const { clock, weather, siteId, eco } = conditions;
-    const time = ctx.currentTime;
-    const hour = (clock % 1440) / 60;
-    const night = hour < 5.5 || hour >= 19;
-    const rain = weather.includes('雨');
-    const gust = /风|尘/.test(weather);
-    const fog = weather.includes('雾');
-    const wildlife = clamp(Number(eco?.wildlife ?? 55), 0, 100) / 100;
-    const dirty = clamp(Number(eco?.pollution ?? 40), 0, 100) / 100;
-    wind.filter.frequency.setTargetAtTime(random(160, 335) + (gust ? 220 : 0), time, 1.6);
-    wind.level.gain.setTargetAtTime(random(0.045, 0.075) * (gust ? 1.7 : fog ? 0.65 : 1), time, 1.3);
-    mist.filter.frequency.setTargetAtTime(rain ? 2050 : 760 + 180 * dirty, time, 1.4);
-    mist.level.gain.setTargetAtTime(rain ? 0.047 : 0.008, time, 1.8);
-    if (siteId === 'camp' && Math.random() < 0.64) {
-      crackle(time);
-      if (Math.random() < 0.4) crackle(time + random(0.06, 0.35));
+  function mix(t) {
+    if (!music) return;
+    const master = hearing() ? prefs.master : 0;
+    const duck = t < duckUntil ? 0.76 : 0.76 + 0.24 * clamp((t - duckUntil) / 0.65);
+    for (const [bus, factor, enter, exit] of [
+      [music, prefs.music * duck, 2.6, 2.1],
+      [field, prefs.effects * (scene.menu ? 0.73 : 1), 1.15, 0.65]
+    ]) {
+      if (!bus.id) continue;
+      const fade = bus.fadeAt === null ? 1 : 1 - clamp((t - bus.fadeAt) / exit);
+      bus.el.volume = clamp(master * factor * bus.level * clamp((t - bus.start) / enter) * fade);
     }
-    if (time >= nextCall) {
-      const industrial = ['yard', 'relay', 'station', 'sluice'].includes(siteId);
-      if (industrial && Math.random() < 0.69) metal(time, random(110, 195), 0.011);
-      else if (Math.random() < (0.22 + wildlife * 0.72) * (rain ? 0.45 : 1)) bird(time, night);
-      nextCall = time + random(14, 38) * (night ? 1.35 : 1);
-    }
-    if ((siteId === 'relay' || siteId === 'station') && time >= nextRadio) {
-      radio(time + 0.12, 0.012);
-      nextRadio = time + random(57, 103);
-    }
-    timer = setTimeout(drift, random(2300, 5400));
+    if (foley.id) foley.el.volume = clamp(master * prefs.effects * foley.level);
   }
 
+  function update() {
+    if (!music || !wanted()) return;
+    const t = now(), key = scoreFor(t);
+    if (key !== sceneKey) {
+      sceneKey = key;
+      sceneSince = t;
+      if (music.id === playlists[key][0]) lastMusicScene = key;
+      if (!music.id) nextMusic = Math.min(nextMusic, t + 1.5);
+    }
+    const ending = ['share', 'town', 'restored'].includes(key);
+    if (music.id) {
+      if (music.el.ended) {
+        clear(music);
+        nextMusic = t + random(15, 32);
+      } else if (music.fadeAt === null && lastMusicScene !== key && music.id !== playlists[key][0] &&
+                 (ending || (t - sceneSince > 3.5 && t - music.start > 7))) {
+        music.fadeAt = t;
+      } else if (music.fadeAt !== null && t - music.fadeAt >= 2.1) {
+        clear(music);
+        nextMusic = t + (ending ? 0.35 : 1.2);
+      }
+    }
+    if (!music.id && t >= nextMusic && prefs.music > 0 && prefs.master > 0) {
+      const id = chooseMusic(key);
+      if (play(music, id, 0.66)) { lastMusic = id; lastMusicScene = key; }
+    }
+    const bed = fieldFor();
+    if (field.id && field.id !== bed && field.fadeAt === null) field.fadeAt = t;
+    if (field.fadeAt !== null && t - field.fadeAt >= 0.65) clear(field);
+    if (!field.id && prefs.master > 0 && prefs.effects > 0) {
+      play(field, bed, bed === 'wind' && !/风|尘/.test(scene.weather) ? 0.13 : 0.24, true);
+    }
+    if (foley.id && foley.el.ended) clear(foley);
+    if (t >= nextRadio) {
+      if (['station', 'relay'].includes(scene.siteId) && !scene.menu && !music.id && !foley.id) effect('distantRadio');
+      nextRadio = t + random(52, 95);
+    }
+    mix(t);
+  }
+
+  // Foreground sounds share a single voice. Quiet taps and footsteps yield to tool work.
   function effect(name) {
-    if (!wanted() || !wind || ctx.state !== 'running' || voices.size >= 48 || volume === 0) return;
-    const t = ctx.currentTime;
-    switch (name) {
-      case 'step': {
-        if (t - lastStep < 0.13) return;
-        lastStep = t;
-        stepSide ^= 1;
-        air(t, 0.14, random(155, 255) + stepSide * 35, 0.65, random(0.23, 0.31));
-        air(t + 0.027, 0.11, random(690, 1020), 0.8, 0.065);
-        break;
-      }
-      case 'water':
-        air(t, 0.26, 920, 0.7, 0.12, 0.021);
-        tone(t + 0.047, 0.11, random(440, 520), 205, 0.05);
-        tone(t + 0.14, 0.14, 610, 348, 0.033);
-        break;
-      case 'use':
-        air(t, 0.12, 780, 1.1, 0.095);
-        metal(t + 0.055, 332, 0.034);
-        break;
-      case 'craft':
-        [0, 0.14, 0.36].forEach((delay, i) => metal(t + delay, random(220, 259) + i * 29, 0.05));
-        break;
-      case 'open':
-      case 'close': {
-        const opening = name === 'open';
-        air(t, 0.18, opening ? 650 : 460, 1.2, 0.12, 0.029);
-        metal(t + (opening ? 0.014 : 0.11), opening ? 335 : 221, 0.032);
-        break;
-      }
-      case 'radio': radio(t, 0.075); break;
-      case 'success':
-        tone(t, 0.18, 392, 395, 0.061);
-        tone(t + 0.13, 0.4, 587, 586, 0.054);
-        break;
-      case 'fail':
-        tone(t, 0.19, 181, 144, 0.056, 'triangle');
-        tone(t + 0.15, 0.21, 140, 121, 0.04, 'triangle');
-        break;
-      case 'click': air(t, 0.049, random(1100, 1310), 1.3, 0.12, 0.002); break;
-      case 'fire':
-        air(t, 0.71, 550, 0.65, 0.1, 0.09);
-        [0.07, 0.14, 0.33, 0.49].forEach(delay => crackle(t + delay));
-        break;
+    if (!hearing() || !foley || !prefs.effects) return;
+    const t = now();
+    let id = name, level = 0.59, importance = 2;
+    if (name === 'step') {
+      if (t - lastStep < 0.25) return;
+      lastStep = t;
+      const hard = industrial() || /sluice|闸/.test(area());
+      id = (hard ? 'stone-' : 'sand-') + (stepSide++ % 2 ? 'r' : 'l');
+      level = 0.32;
+      importance = 0;
+    } else if (name === 'click' || name === 'distantRadio') {
+      id = name === 'click' ? 'tap' : 'radio';
+      level = name === 'click' ? 0.27 : 0.16;
+      importance = 0;
+    } else if (name === 'open' || name === 'close') {
+      if (name === 'open' && /bag|log|journal/i.test(scene.menu)) id = 'rustle';
+      level = 0.47;
+      importance = 1;
+    } else if (name === 'fire') id = 'spark';
+    else if (!['water', 'use', 'craft', 'radio', 'success', 'fail'].includes(name)) return;
+    if (foley.id && !foley.el.ended && t - foley.start < (foley.el.duration || 0.5)) {
+      if (foley.importance > importance || (foley.id === id && t - foley.start < 0.18)) return;
     }
+    if (!play(foley, id, level)) return;
+    foley.importance = importance;
+    if (importance === 2) duckUntil = t + (id === 'craft' ? 1.35 : 0.58);
+    mix(t);
   }
 
   const gestures = ['pointerup', 'keydown', 'click'];
-  function listen(shouldListen) {
-    for (const type of gestures) {
-      if (shouldListen) doc?.addEventListener(type, unlock, true);
-      else doc?.removeEventListener(type, unlock, true);
+  function listen(on) {
+    for (const event of gestures) {
+      if (on) doc?.addEventListener(event, unlock, true);
+      else doc?.removeEventListener(event, unlock, true);
     }
-  }
-
-  function begin() {
-    if (!wanted() || ctx.state !== 'running') return;
-    listen(false);
-    if (wind) return;
-    const t = ctx.currentTime;
-    lastStep = -1;
-    wind = bed('lowpass', 185, 0.2, 0.82);
-    mist = bed('bandpass', 850, 0.9, 1.03);
-    output.gain.setValueAtTime(0, t);
-    output.gain.setTargetAtTime(volume, t, 0.03);
-    nextCall = t + random(5, 16);
-    nextRadio = t + random(19, 38);
-    drift();
   }
 
   function unlock() {
-    if (!AudioEngine || !wanted()) return;
-    if (!ctx) {
-      try { ctx = new AudioEngine(); } catch { return; }
-      output = ctx.createGain();
-      output.gain.value = 0;
-      output.connect(ctx.destination);
-      noise = makeNoise();
-      ctx.onstatechange = () => {
-        if (ctx.state === 'running' && wanted()) begin();
-        else if (wanted()) listen(true);
-      };
+    if (!wanted() || typeof globalThis.Audio !== 'function') return;
+    listen(false);
+    if (!music) {
+      music = lane();
+      field = lane();
+      foley = lane();
     }
-    // Some browsers leave the first resume pending until the next trusted gesture.
-    listen(true);
-    ctx.resume().then(begin, () => { if (wanted()) listen(true); });
-    begin();
+    music.blocked = field.blocked = foley.blocked = false;
+    if (heldAt !== null) {
+      const elapsed = now() - heldAt;
+      for (const bus of [music, field]) {
+        if (!bus.id || bus.el.ended) continue;
+        bus.start += elapsed;
+        if (bus.fadeAt !== null) bus.fadeAt += elapsed;
+        startElement(bus);
+      }
+      sceneSince += elapsed;
+      nextMusic += elapsed;
+      if (endingUntil) endingUntil += elapsed;
+      heldAt = null;
+    }
+    if (timer == null) {
+      nextRadio = now() + random(35, 60);
+      timer = setInterval(update, 100);
+    }
+    update();
   }
 
   function reconcile() {
     if (wanted()) {
-      if (!AudioEngine) return;
-      if (!ctx && globalThis.navigator?.userActivation?.hasBeenActive === false) listen(true);
+      if (!music && globalThis.navigator?.userActivation?.hasBeenActive === false) listen(true);
       else unlock();
       return;
     }
     listen(false);
-    clearTimeout(timer);
-    if (!ctx) return;
-    output.gain.cancelScheduledValues(ctx.currentTime);
-    output.gain.setValueAtTime(0, ctx.currentTime);
-    voices.forEach(stop => stop());
-    wind = mist = undefined;
-    ctx.suspend().then(() => { if (wanted() && ctx.state === 'suspended') unlock(); }, () => {});
+    clearInterval(timer);
+    timer = undefined;
+    if (enabled) {
+      if (music && heldAt === null) {
+        heldAt = now();
+        for (const bus of [music, field]) {
+          bus.serial++;
+          bus.el.pause();
+          bus.el.volume = 0;
+        }
+        clear(foley, true);
+      }
+      return;
+    }
+    heldAt = null;
+    for (const bus of [music, field, foley]) clear(bus, true);
+    nextMusic = 0;
+    sceneKey = lastMusicScene = '';
+    duckUntil = 0;
   }
 
-  globalThis.FieldAudio = {
-    setEnabled(value) {
-      enabled = Boolean(value);
-      reconcile();
-    },
-    setVolume(value) {
-      if (!Number.isFinite(Number(value))) return;
-      volume = clamp(Number(value), 0, 1);
-      if (wind && wanted()) {
-        output.gain.cancelScheduledValues(ctx.currentTime);
-        if (volume === 0) output.gain.setValueAtTime(0, ctx.currentTime);
-        else output.gain.setTargetAtTime(volume, ctx.currentTime, 0.025);
-      }
-    },
+  function setGain(key, value) {
+    if (!Number.isFinite(Number(value))) return;
+    prefs[key] = clamp(Number(value));
+    if (music) { update(); mix(now()); }
+  }
+
+  globalThis.FieldAudio = Object.freeze({
+    paths: Object.freeze(mediaIds.map(path)),
+    credits: Object.freeze([...scores, ...recordings]),
+    setEnabled(value) { enabled = Boolean(value); reconcile(); },
+    setVolume(value) { setGain('master', value); },
+    setMusicVolume(value) { setGain('music', value); },
+    setEffectsVolume(value) { setGain('effects', value); },
     environment(value) {
       if (!value) return;
-      conditions = { ...conditions, ...value };
+      if (value.endingId && value.endingId !== scene.endingId) endingUntil = now() + 90;
+      if (value.endingId === null) endingUntil = 0;
+      scene = { ...scene, ...value };
+      update();
+    },
+    nowPlaying() {
+      if (!hearing() || !prefs.music || !music?.id || music.el.paused || music.el.ended) return null;
+      return scores.find(s => s.id === music.id) || null;
     },
     effect,
-    pause(value) {
-      paused = Boolean(value);
-      reconcile();
-    }
-  };
+    pause(value) { paused = Boolean(value); reconcile(); }
+  });
   doc?.addEventListener('visibilitychange', reconcile);
 })();

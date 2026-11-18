@@ -84,9 +84,9 @@
   }
 
   const pinePalettes = [
-    ['#283d37','#324b40','#405d4a','#58775a','#728c64','#9b9d71'],
-    ['#2a3c36','#374c3c','#4a6145','#667b51','#889561','#aaac74'],
-    ['#283a37','#344b43','#425e52','#617c64','#829676','#a0aa80'],
+    ['#183741','#244a52','#35605f','#537f76','#7f9e89','#bfc3a2'],
+    ['#1c3941','#2b4e50','#406664','#608374','#93a58a','#c4c3a1'],
+    ['#163340','#234854','#37656b','#587e7b','#8ba89a','#b9c5a9'],
   ];
 
   function roots(b, tall = false) {
@@ -146,9 +146,9 @@
   }
 
   const crownColors = [
-    ['#36473a','#45583f','#5c7049','#788856','#91995e','#afb276'],
-    ['#3e4937','#525d3e','#6a7346','#859052','#a1a160','#c3b675'],
-    ['#364638','#475c41','#637a4e','#7c9056','#99a765','#b1b878'],
+    ['#213e45','#315252','#456f64','#739080','#a5b199','#d2ceb0'],
+    ['#243e43','#3c5853','#5a7868','#849885','#adb799','#d6cba3'],
+    ['#12353d','#325658','#47716b','#769287','#9baf97','#c5caaa'],
   ];
   function foliage(b, x, y, w, h, c, rng) {
     // Irregular scalloped rows form broad leaf masses with open sky between tiers.
@@ -648,7 +648,38 @@
   }
 
   // Width, height, and ground-anchor row of each snug transparent atlas cell.
+  function skiff(b) {
+    const ink='#203e48',hull='#4c686a',light='#b3ac8f',rust='#975740';
+    b.poly('rgba(27,57,63,.32)',[-31,1,-1,-6,25,-8,33,-6,21,3,-12,8,-26,6]);
+    b.poly(ink,[-35,0,-22,-7,15,-14,33,-15,28,-9,17,-3,-15,5,-29,5]);
+    b.poly(hull,[-34,-1,-23,-6,16,-13,31,-14,23,-7,-13,1,-26,3]);
+    b.poly('#a58965',[-28,-2,-18,-6,14,-12,25,-12,15,-8,-18,0]);
+    b.poly('#314c53',[-24,-2,-16,-5,13,-10,18,-10,11,-8,-16,-1]);
+    for(let n=0;n<6;n++){const x=-22+n*7,y=-3-n*1.4;b.line(light,[x,Math.round(y),x+5,Math.round(y)+1]);}
+    b.line('#e0caa1',[-34,-1,-26,2,-18,2,3,-3,21,-8,31,-14]);
+    b.line(ink,[-7,-5,-7,-31,-6,-34]);b.line('#b2ac90',[-6,-5,-6,-32]);
+    b.line('#4b6464',[-27,-1,-7,-31,19,-11]);b.line('#39515a',[-7,-30,16,-12]);
+    b.poly(rust,[-6,-33,2,-33,6,-32,15,-34,9,-30,2,-29,-6,-30]);
+    b.line('#cf8763',[-6,-33,1,-33,5,-32,10,-33]);
+    b.line('#658b86',[-22,8,-15,9,-5,7,1,7]);b.line('#abc2ae',[5,4,12,3,19,2]);
+  }
+  function floodmast(b) {
+    b.shadow(5,2);b.poly('#1d3b44',[-2,1,-3,-38,0,-42,3,-39,2,0]);
+    b.line('#d8caa4',[-1,-1,-1,-38,0,-39]);
+    for(let i=0;i<6;i++)b.rect(i%2?'#c0b696':'#a65c43',0,-7-i*5,2,3);
+    b.line('#263f47',[-6,-31,7,-34]);b.rect('#d8caab',-6,-32,3,1);
+  }
+  function canebrake(b,seed){
+    const r=random(seed);
+    for(let j=0;j<15;j++){
+      const x=Math.round((r()-.5)*34),y=Math.round((r()-.5)*7),h=9+Math.round(r()*19),lean=3+Math.round(r()*9);
+      const c=j%3===0?'#3e6265':j%3===1?'#849382':'#bdad86';
+      b.line(c,[x,y,x+2,y-Math.floor(h*.43),x+lean,y-h]);
+      b.line(c,[x+1,y-5,x-4,y-11,x-6,y-16]);b.line('#e2d0a1',[x+lean-2,y-h+2,x+lean+1,y-h-2,x+lean+4,y-h-3]);
+    }
+  }
   const kinds = {
+    skiff:[skiff,78,51,37], floodmast:[floodmast,16,46,42], canebrake:[canebrake,60,41,35],
     pine:[pine,52,76,68], tree:[tree,64,75,66], snag:[snag,40,42,37],
     bush:[bush,35,23,18], reeds:[reeds,30,25,21], rocks:[rocks,37,19,14],
     flowers:[flowers,25,21,17], herb:[(b,s)=>flowers(b,s,true),25,21,17],
@@ -662,6 +693,7 @@
   };
   const cache = new Map();
   function draw(ctx,type,x,y,seed=1,phase=0,facing=1,fade=1) {
+    if(globalThis.PrintArt?.draw(ctx,type,x,y,seed,fade))return;
     const spec=kinds[type];
     if (!spec || fade<=0) return;
     const [paint,width,height,ground,animated] = spec;
