@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1b1a18" />
+    <title>赤碛 · Cinder District</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23231e1b'/%3E%3Cpath d='M3 25 14 6h4l-5 10h4l6-10h5L17 25h-5l4-7h-4l-4 7z' fill='%23db815f'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="src/style.css" />
+    <script defer src="src/street.js"></script>
+    <script defer src="src/shop.js"></script>
+    <script defer src="src/shaft.js"></script>
+    <script defer src="src/sound.js"></script>
+    <script defer src="src/renderer.js"></script>
+    <script defer src="src/game.js"></script>
+  </head>
+  <body>
+    <main class="console">
+      <header>
+        <div class="lockup">
+          <b aria-hidden="true" class="signet"></b>
+          <h1>赤碛</h1>
+          <span>CINDER<br />DISTRICT</span>
+        </div>
+        <div class="system">
+          <button id="sound" title="环境音 M">
+            <span aria-hidden="true">◖</span> 声音</button
+          ><button id="motion" title="减少动态">
+            <span aria-hidden="true">≋</span> 减少动态</button
+          ><button id="markers" title="交互标记 H">
+            <span aria-hidden="true">⌖</span> 标记
+          </button>
+        </div>
+      </header>
+      <section id="field" aria-label="探索场景">
+        <canvas
+          id="world"
+          width="576"
+          height="324"
+          aria-label="赤碛的固定机位像素场景"
+        ></canvas>
+        <div id="spots"></div>
+        <div id="transition"></div>
+        <div id="loading" role="status">正在进入灰区…</div>
+      </section>
+      <section class="readout" aria-label="位置与随身状态">
+        <div class="location">
+          <h2 id="scene-name">砖厂环线</h2>
+          <span id="scene-en">BRICKWORKS LOOP</span>
+        </div>
+        <div class="goal"><i></i><span id="goal">在灰暴前找到避难处</span></div>
+        <div class="tools">
+          <button id="bag-open">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M4 7h10l1 8H3zm2-1V3h6v3M6 11h6" /></svg
+            >背包 <small id="bag-count"></small></button
+          ><button id="journal">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M4 3h10v12H4zM7 3v12M9 7h3M9 10h3" /></svg
+            >手记
+          </button>
+        </div>
+      </section>
+      <footer>
+        <div>
+          <time id="time"></time><i></i><span id="condition"></span><i></i
+          ><span id="wind-state"></span>
+        </div>
+        <span class="keyhelp"
+          >点击物件探索 <b>·</b> B 背包 <b>·</b> J 手记</span
+        >
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="dialog-top">
+        <span id="d-kicker"></span
+        ><button id="close" aria-label="关闭" title="关闭">×</button>
+      </div>
+      <h2 id="d-title"></h2>
+      <div id="d-body"></div>
+    </dialog>
+    <div id="toast" aria-live="polite"></div>
+  </body>
+</html>
