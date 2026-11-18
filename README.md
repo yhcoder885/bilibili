@@ -2,7 +2,7 @@
 
 七号泵站停了三天。今早，下游有人敲响了空水桶。你是来接班的巡护员。带上旧电台穿过盐田、窑场和山林，查出灰泥的来路，再决定第一轮净水该流向谁。
 
-**[下载安卓安装包（约 12 MiB）](https://github.com/yiggeror/bilibili/raw/refs/heads/feat/ashtide-wasteland/release/ASHTIDE.apk)** · [桌面离线单文件](https://github.com/yiggeror/bilibili/raw/refs/heads/feat/ashtide-wasteland/release/ASHTIDE.html) · [角色动作图鉴](docs/ranger-motion.webp)
+**[下载安卓安装包 1.0.1（约 12 MiB）](https://github.com/yiggeror/bilibili/raw/refs/heads/feat/ashtide-wasteland/release/ASHTIDE.apk)** · [桌面离线单文件](https://github.com/yiggeror/bilibili/raw/refs/heads/feat/ashtide-wasteland/release/ASHTIDE.html) · [32 秒实玩录像，含游戏原声](docs/patrol.mp4)
 
 ![游戏内的七号泵站，红砖拱门、进水塔和营火坐落在河岸上](docs/pump-station.webp)
 
@@ -39,7 +39,7 @@
 
 六章主线贯穿交接、追查、修复和分水，温室与诊所的委托会影响最后三种去向。四份区域巡护档案包含 24 段调查，线索有时要带到另一个地区才能读懂。结局之后仍可巡护、修建营地和补完手记。
 
-雨水、海潮和九日干湿循环改变水位和盐分。污染与土壤影响植被和食物，猎物丰度再影响捕食动物。收割、补植、清淤、修渠都会留下后效。23 条隐藏见闻各有出现的地点和条件。手记会留下一句观察提示。若一处旧迹看起来什么也没有，记下它，再换一个时辰或潮位回来。
+雨水、海潮和九日干湿循环改变水位和盐分。污染与土壤影响植被和食物，猎物丰度再影响捕食动物。收割、补植、清淤、修渠都会留下后效。23 条隐藏见闻各有出现的地点和条件。手记会留下一句观察提示。若一处旧迹看起来什么也没有，记下它，再换一个时辰或潮位回来。[同一泵站的晨雾、晴昼、雨天与夜风](docs/estuary-weather.webp)
 
 ## 画面与声音
 

@@ -39,6 +39,13 @@ public final class FieldActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // Old Chromium retains portrait tiles when a software WebView layer sits in
+        // an accelerated window. Let it draw directly into a software window.
+        PackageInfo engine = WebView.getCurrentWebViewPackage();
+        String major = engine == null || engine.versionName == null
+                ? "" : engine.versionName.split("\\.", 2)[0];
+        boolean legacy = major.matches("[0-9]{1,2}") && Integer.parseInt(major) < 70;
+        if (!legacy) getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         immersive();
         boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(debug);
@@ -50,14 +57,6 @@ public final class FieldActivity extends Activity {
             }
         });
         field.setBackgroundColor(Color.rgb(22, 44, 50));
-        PackageInfo engine = WebView.getCurrentWebViewPackage();
-        if (engine != null && engine.versionName != null) {
-            String major = engine.versionName.split("\\.", 2)[0];
-            // Chromium 66's GL tile cache can retain the full-screen cover over the canvas.
-            if (major.matches("[0-9]{1,2}") && Integer.parseInt(major) < 70) {
-                field.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            }
-        }
         WebSettings options = field.getSettings();
         options.setJavaScriptEnabled(true);
         options.setDomStorageEnabled(true);

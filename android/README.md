@@ -4,6 +4,8 @@
 
 Android 容器使用系统 WebView。HTML、脚本、图片与声音都来自 APK，应用使用固定的本地 HTTPS 来源保存进度。返回键关闭当前面板或打开暂停菜单，标题画面可返回系统。切换至后台时暂停、存档，横竖屏切换保留当前场景。相同签名的升级包可保留进度，卸载或清除应用数据会删除存档。
 
+1.0.1 修复了 Android 9 出厂 WebView 66 在游戏内旋转时可能保留旧画面的问题。Chromium 70 以下直接将页面绘制到软件窗口，较新的 WebView 继续使用硬件加速。
+
 ## 重建 APK
 
 构建需要 Python 3.9+、JDK 17、Android SDK Platform 35、Android SDK Build Tools 35.0.0 和 esbuild 0.25.12。可通过 Android SDK Manager 安装 `platforms;android-35`、`build-tools;35.0.0` 和 `platform-tools`。esbuild 可通过 `npm install --prefix /tmp/ashtide-build-tools esbuild@0.25.12` 安装。
