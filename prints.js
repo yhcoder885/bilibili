@@ -16,6 +16,12 @@
     coast5: [0, 199, 73, 108, 36, 100],
     kiln3: [75, 199, 131, 79, 66, 66],
     rail3: [208, 199, 142, 71, 71, 56],
+    carriage: [0, 309, 63, 35, 31, 30],
+    giant: [65, 309, 82, 91, 27, 86],
+    bottlekiln: [149, 309, 49, 54, 24, 47],
+    kiln1: [200, 309, 86, 77, 43, 65],
+    netrack: [288, 309, 51, 42, 25, 36],
+    rootbank: [341, 309, 49, 35, 26, 29],
   };
   const loads = new Map();
   const loaded = new Map();
@@ -36,15 +42,19 @@
   }
   const sheetPath = 'assets/art/objects.webp';
   const terrainPath = (id) => 'assets/terrain/' + id + '.webp';
+  const cellKey = (type) => type === 'canebrake' ? 'reeds' : type === 'cedar' ? 'pine' : type;
+  const isTree = (key) => key === 'pine' || key === 'tree' || key === 'giant';
+  const scaleFor = (type, key, variant) =>
+    type === 'canebrake' ? 1.48 : isTree(key) ? 0.86 + (variant % 7) * 0.055 : 1;
   function draw(ctx, type, x, y, seed = 1, fade = 1) {
     const sheet = loaded.get(sheetPath),
-      key = type === 'canebrake' ? 'reeds' : type;
+      key = cellKey(type);
     if (!sheet || !Object.hasOwn(cells, key)) return false;
-    const tree = key === 'pine' || key === 'tree',
+    const tree = isTree(key),
       variant = Math.abs(Math.round(seed));
     if ((tree && variant % 4 === 1) || (type === 'reeds' && variant % 3 === 1)) return false;
     const [sx, sy, w, h, ax, ay] = cells[key],
-      scale = type === 'canebrake' ? 1.48 : tree ? 0.86 + (variant % 7) * 0.055 : 1;
+      scale = scaleFor(type, key, variant);
     const dw = Math.round(w * scale),
       dh = Math.round(h * scale);
     ctx.save();
@@ -58,11 +68,15 @@
   globalThis.PrintArt = {
     draw,
     covers(type, dx, dy, seed = 0) {
-      const key = type === 'canebrake' ? 'reeds' : type,
+      const key = cellKey(type),
         cell = cells[key];
       if (!cell || !loaded.has(sheetPath)) return false;
       const [, , w, h, ax, ay] = cell;
-      if ((key === 'tree' || key === 'pine') && Math.abs(seed) % 3 === 0) dx = -dx;
+      const variant = Math.abs(Math.round(seed));
+      const scale = scaleFor(type, key, variant);
+      dx /= scale;
+      dy /= scale;
+      if (isTree(key) && variant % 3 === 0) dx = -dx;
       return dx > -ax + 2 && dx < w - ax - 2 && dy > -ay + 3 && dy < h - ay - 2;
     },
     hasSheet: () => loaded.has(sheetPath),

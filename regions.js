@@ -546,6 +546,7 @@
       if(globalThis.LandmarkArt)globalThis.LandmarkArt.draw(c,o.site.id,o.u,o.v,o.seed,fade);
       else globalThis.BuildingArt?.draw(c,({coast:'sluice',kiln:'depot',forest:'cabin',rail:'station'})[o.site.region],o.u,o.v,o.seed,fade);
     }else if(custom.has(o.type)){
+      if(globalThis.PrintArt?.draw(c,o.type,o.u,o.v,o.seed,fade))return;
       const prior=c.globalAlpha;c.globalAlpha*=fade;c.drawImage(propImage(o.type,o.seed),Math.round(o.u)-64,Math.round(o.v)-117);c.globalAlpha=prior;
     }else globalThis.SpriteArt?.draw(c,o.type,Math.round(o.u),Math.round(o.v),o.seed,o.phase||0,o.facing||1,fade);
   }
@@ -901,7 +902,9 @@
         else globalThis.SpriteArt?.draw(c,'player',Math.round(o.u),Math.round(o.v),4,state.player.walk||0,state.player.facing||1,1);
       }else{
         const leafy=['giant','cedar','landmark'].includes(o.type),wide=o.site?41:16;
-        const fade=leafy&&player.v<o.v&&player.v>o.v-62&&Math.abs(player.u-o.u)<wide?.65:1;
+        const inkAbove=globalThis.PrintArt?.covers(o.site?.id||o.type,player.u-o.u,player.v-o.v-16,o.seed);
+        const nearTrunk=leafy&&player.v>o.v-62&&Math.abs(player.u-o.u)<wide;
+        const fade=player.v<o.v&&(inkAbove||nearTrunk)?.55:1;
         drawObject(c,o,fade);
         if(o.type==='flue'||o.type==='bottlekiln')smoke(c,o.u,o.v-(o.type==='flue'?38:48),t,o.seed);
       }
