@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#181e1c" />
+    <title>灰潮 ASHTIDE · 河口生存记</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231b211e' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23e7ad66' d='M4 21l9-13 6 9 3-5 7 12H4z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="bar">
+        <div class="identity" aria-label="灰潮 ASHTIDE">
+          <svg class="brandmark" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M11 3h10v2h4v3h3v4h2v6h-3l-5-8-4 6-5-8L2 24V12h2V8h3V5h4zM3 26l10-15 5 8-2 3-3-5-6 9zm11 0 8-13 8 13h-5l-3-6-4 6zM3 29h27v2H3z"
+            />
+          </svg>
+          <span class="wordmark">ASHTIDE</span><span class="brand-cn">灰潮</span>
+        </div>
+        <nav class="primary" aria-label="主导航">
+          <button data-menu="field" class="nav active" aria-current="page">
+            <i data-i="scan"></i><span>荒野现场</span>
+          </button>
+          <button data-menu="map" class="nav"><i data-i="map"></i><span>区域地图</span><kbd>M</kbd></button>
+          <button data-menu="journal" class="nav">
+            <i data-i="book"></i><span>生存手记</span><kbd>J</kbd>
+          </button>
+        </nav>
+        <div class="utility">
+          <button id="sound-toggle" class="icon-button" aria-label="开启声音" title="开启声音">
+            <i data-i="mute"></i></button
+          ><span class="divide"></span
+          ><button id="settings" class="icon-button" title="设置与暂停 (Esc)" aria-label="设置与暂停">
+            <i data-i="settings"></i>
+          </button>
+        </div>
+      </header>
+      <main class="stage" id="stage" aria-label="河口盆地探索现场">
+        <canvas
+          id="scene"
+          tabindex="0"
+          aria-label="等距废土地图。使用 WASD 或方向键移动，按 E 与附近地点交互。"
+        ></canvas>
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="zone-card hud">
+          <div class="zone-brow">
+            <span class="zone-dot"></span>河口盆地<span class="fine-slash">/</span> SECTOR 07
+          </div>
+          <h1 id="location-name">泵站前哨</h1>
+          <div class="zone-line"><span></span><i></i><i></i><i></i></div>
+          <button id="mission-tracker" class="tracker" title="查看当前任务">
+            <span class="tracker-head"
+              ><i data-i="objective"></i><b>当前任务</b><span id="chapter-num">CH. 01</span
+              ><i data-i="chevron"></i
+            ></span>
+            <strong id="quest-name">断线值班</strong>
+            <span id="quest-step" class="quest-step">营地 · 翻阅交接簿</span>
+          </button>
+        </div>
+        <aside class="survey hud">
+          <div class="time-block">
+            <div class="day"><i data-i="sun"></i><span id="day-label">第 01 天</span></div>
+            <strong id="clock">08:20</strong>
+          </div>
+          <button class="minimap" id="minimap-open" aria-label="打开区域地图">
+            <canvas id="minimap" width="200" height="104"></canvas>
+            <span class="map-north">N <b>↑</b></span
+            ><span class="map-key">M</span>
+          </button>
+          <div class="weather">
+            <i data-i="wind"></i><span id="weather-text">晴</span
+            ><span class="signal" aria-label="信号"><b></b><b></b><b></b><b></b></span>
+          </div>
+        </aside>
+        <div id="travel" class="travel hud" hidden>
+          <span class="travel-dot"></span><span id="travel-text"></span
+          ><button id="stop-travel" title="取消行进" aria-label="取消行进">×</button>
+        </div>
+        <section
+          class="survivor hud"
+          aria-label="巡护员生存状态及补给"
+          id="survivor-status"
+          role="button"
+          tabindex="0"
+          title="查看身体状态及补给"
+        >
+          <div class="survivor-top">
+            <span class="status-light"></span><span id="condition-name">巡护员</span><b>RANGER · 07</b>
+          </div>
+          <div class="vitals">
+            <div class="portrait-frame"><canvas id="portrait"></canvas></div>
+            <div class="meters" id="meters"></div>
+          </div>
+        </section>
+        <section class="belt hud" aria-label="随身装备">
+          <div class="belt-label"><span></span>随身装备 <b>/ FIELD KIT</b><span></span></div>
+          <div class="slots" id="slots"></div>
+        </section>
+        <div class="context hud">
+          <button id="interact">
+            <kbd>E</kbd><span><small>附近地点</small><b id="interact-name">查看营地</b></span
+            ><i data-i="chevron"></i>
+          </button>
+        </div>
+        <div id="touch-pad" aria-label="移动摇杆"><span></span></div>
+        <div id="notice" role="status" aria-live="polite" hidden></div>
+        <div id="overlay" hidden>
+          <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+            <div class="dialog-head">
+              <div>
+                <div class="kicker" id="dialog-kicker"></div>
+                <h2 id="dialog-title"></h2>
+              </div>
+              <button id="close" class="close-btn" title="返回现场 (Esc)" aria-label="关闭面板">×</button>
+            </div>
+            <div id="dialog-body"></div>
+          </section>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <div class="controls">
+          <span><kbd>WASD</kbd> 移动</span><span><kbd>E</kbd> 交互</span><span><kbd>Tab</kbd> 背包</span
+          ><span><i data-i="mouse"></i> 点击地面行走</span>
+        </div>
+        <span class="mobile-guide">点地面行走 · 点附近地点交互</span>
+        <span id="save-state" role="status"><i class="status-light"></i><span>本地存档</span></span>
+      </footer>
+    </div>
+    <noscript>请启用 JavaScript 运行《灰潮》。</noscript>
+    <script src="buildings.js"></script>
+    <script src="sprites.js"></script>
+    <script src="gear.js"></script>
+    <script src="game.js"></script>
+    <script src="world.js"></script>
+    <script src="instruments.js"></script>
+    <script src="audio.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
