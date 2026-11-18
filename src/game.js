@@ -86,16 +86,16 @@ function markNav() {
 }
 function resize() {
   const vp = $("#viewport"),
-    k = Math.max(vp.clientWidth / 800, vp.clientHeight / 450);
+    k = Math.max(vp.clientWidth / 512, vp.clientHeight / 288);
   for (const element of [$("#plate"), $("#hotspots")]) {
-    element.style.width = 800 * k + "px";
-    element.style.height = 450 * k + "px";
+    element.style.width = 512 * k + "px";
+    element.style.height = 288 * k + "px";
   }
 }
 const moored = {
   id: "moored",
-  x: 0.326,
-  y: 0.599,
+  x: 0.308,
+  y: 0.555,
   label: "登门拜访穗禾",
   icon: "eye",
 };
@@ -106,12 +106,11 @@ function spots() {
     : original;
 }
 function sceneArt() {
-  if (state.scene === "pump" && state.flags.valve) return "drained";
   if (state.scene === "ferry" && state.flags.ending) return "homecoming";
   return state.scene;
 }
 function setAtmosphere() {
-  Atmosphere.set(sceneArt(), art, state.flags.power, prefs.reduced);
+  Atmosphere.set(sceneArt(), state, prefs.reduced);
 }
 function highlight() {
   return primarySpot(state);
@@ -139,7 +138,10 @@ function render() {
   $("#description").textContent = loc.description;
   $("#clock").textContent = timeAt(state.minutes);
   $("#weather-text").textContent = loc.weather;
-  const artwork = sceneArt();
+  const artwork =
+    state.flags.ending && state.scene !== "ferry"
+      ? state.scene + "Night"
+      : sceneArt();
   if (artwork === "homecoming") {
     $("#description").textContent = "江水托着两点渔火。穗禾靠岸了。";
     $("#weather-text").textContent = "入夜";
@@ -151,31 +153,33 @@ function render() {
     art.alt = loc.name + "，" + $("#description").textContent;
   }
   setAtmosphere();
-  $("#hotspots").innerHTML = spots()
-    .map(
-      (h) =>
-        '<button class="hot ' +
-        (h.icon === "exit" ? "exit " : "") +
-        (h.id === highlight() ? "primary " : "") +
-        (h.left ? "label-left " : "") +
-        (isSpent(h.id) ? "spent" : "") +
-        '" style="left:' +
-        h.x * 100 +
-        "%;top:" +
-        h.y * 100 +
-        '%" data-spot="' +
-        h.id +
-        '" aria-label="' +
-        h.label +
-        '" title="' +
-        h.label +
-        '"><span class="diamond">' +
-        icon(isSpent(h.id) ? "check" : h.icon) +
-        '</span><span class="tag">' +
-        h.label +
-        "</span></button>",
-    )
-    .join("");
+  $("#hotspots").innerHTML =
+    hitRegions(state.scene, Boolean(state.flags.ending)) +
+    spots()
+      .map(
+        (h) =>
+          '<button class="hot ' +
+          (h.icon === "exit" ? "exit " : "") +
+          (h.id === highlight() ? "primary " : "") +
+          (h.left ? "label-left " : "") +
+          (isSpent(h.id) ? "spent" : "") +
+          '" style="left:' +
+          h.x * 100 +
+          "%;top:" +
+          h.y * 100 +
+          '%" data-spot="' +
+          h.id +
+          '" aria-label="' +
+          h.label +
+          '" title="' +
+          h.label +
+          '"><span class="diamond">' +
+          icon(isSpent(h.id) ? "check" : h.icon) +
+          '</span><span class="tag">' +
+          h.label +
+          "</span></button>",
+      )
+      .join("");
   stage.classList.toggle("markers-off", !prefs.markers);
   $("#markers").setAttribute("aria-pressed", prefs.markers);
   $("#markers").title = prefs.markers ? "隐藏交互标记" : "显示交互标记";
@@ -236,6 +240,8 @@ function sync() {
 function closePanel() {
   if (overlay.hidden) return;
   overlay.hidden = true;
+  delete overlay.dataset.inspection;
+  stage.classList.remove("inspect-world");
   page = "";
   markNav();
   document.body.style.overflow = "";
@@ -247,6 +253,11 @@ function closePanel() {
 function modal(id, code, title, body, wide = false) {
   if (overlay.hidden) returnFocus = document.activeElement;
   page = id;
+  if (["loot", "valve", "breaker", "radio", "chart"].includes(id)) {
+    overlay.dataset.inspection =
+      id === "breaker" || id === "radio" ? "left" : "right";
+  } else delete overlay.dataset.inspection;
+  stage.classList.toggle("inspect-world", Boolean(overlay.dataset.inspection));
   overlay.hidden = false;
   document.body.style.overflow = "hidden";
   panel.className = wide ? "wide" : "";
@@ -393,6 +404,10 @@ function loot(id) {
           ["locker-filter", "filter"],
         ]
       : [["engine-tin", "tin"]];
+  if (!state.seen.includes(id + "-opened")) {
+    state.seen.push(id + "-opened");
+    sync();
+  }
   const available = offers.filter(([key]) => !state.taken.includes(key));
   modal(
     "loot",
@@ -400,28 +415,40 @@ function loot(id) {
     locker ? "渡口值班柜" : "舵机下的餐盒",
     prose(
       locker
-        ? "柜门在水线以下烂穿了。最高的隔板上，铁皮饼干盒用旧票根垫着，盒盖上写了一个「备」字。"
-        : "舵柱后藏着蓝白格子的铝饭盒。上一班船员把自己的口粮留在了里面。",
+        ? "柜门下沿结了一道白盐。隔板上两块浅印，和门内的备件登记一一对得上。"
+        : "舵柱下压着一只铝饭盒。上一班船员把自己的口粮留在了里面。",
     ) +
+      (locker
+        ? devicePlate(
+            available
+              .map(([key, id]) =>
+                id === "fuse"
+                  ? deviceButton("take-" + key, "拾取瓷管熔芯", 56, 23, 73, 38)
+                  : deviceButton("take-" + key, "拾取干燥滤棉", 80, 73, 82, 44),
+              )
+              .join(""),
+          )
+        : "") +
       (available.length
-        ? available
-            .map(
-              ([key, which]) =>
-                '<div class="pack-row"><img alt="" src="' +
-                ITEM_ART[which] +
-                '"><strong>' +
-                ITEMS[which].name +
-                "</strong><small>" +
-                btn("take-" + key, "拾取", "strong") +
-                "</small></div>",
-            )
-            .join("")
+        ? locker
+          ? hint("点选架上的实物即可拾取。")
+          : available
+              .map(
+                ([key, which]) =>
+                  specimen(which) +
+                  actions(btn("take-" + key, "拾取", "strong")),
+              )
+              .join("")
         : hint("已经搜查完毕。")) +
       (state.bag.length >= CAP && available.length
         ? hint("背包已满。可先将随身物品放进此处寄存格。", true)
         : "") +
-      actions(btn("loot-bag", "整理背包"), btn("leave", "合上盒盖")),
+      actions(
+        btn("loot-bag", "整理背包"),
+        btn("leave", locker ? "离开值班柜" : "合上盒盖"),
+      ),
   );
+  if (locker) paintInspection("locker", state);
   for (const [key, which] of available)
     bind("take-" + key, () => {
       if (state.bag.length >= CAP) {
@@ -494,7 +521,9 @@ function examine(id) {
   const records = {
     deskRadio: [
       "值班收音机",
-      "接收机的网罩里塞着盐粒。你把耳朵贴近，听到一个女人断续地重复：「这里是穗禾……看不到岸灯，听到请回话。」",
+      state.flags.ending
+        ? "喇叭里响起两声短促的试音。抬起头，穗禾正系在岸边。"
+        : "接收机的网罩里塞着盐粒。你把耳朵贴近，听到一个女人断续地重复：「这里是穗禾……看不到岸灯，听到请回话。」",
       "渡口接收机只能收听。要回复穗禾，得用粤渡三号上的船台。",
     ],
     mast: [
@@ -556,10 +585,13 @@ function breaker(message = "") {
       "breaker",
       "PUMP STATION  /  ENERGIZED",
       "航标专线已接通",
-      prose(
-        "电流表稳稳停在四安。绿色指示灯亮着，江面上终于有了一盏认得出岸线的灯。",
-      ) + actions(btn("leave", "合上柜门", "strong")),
+      devicePlate("") +
+        prose(
+          "电流表稳稳停在四安。绿色指示灯亮着，江面上终于有了一盏认得出岸线的灯。",
+        ) +
+        actions(btn("leave", "合上柜门", "strong")),
     );
+    paintInspection("feeder", state);
     bind("leave", closePanel);
     return;
   }
@@ -575,22 +607,24 @@ function breaker(message = "") {
           ? "瓷座已经干燥，原来的熔芯只剩两枚铜帽。柜门内侧标着「备用 5 A」。"
           : "备用熔芯最多承担五安。请把需要供电的支路留下，再压下总闸。",
     ) +
-      (f.fused
-        ? '<div class="circuit">' +
-          ["吊机 · 8 A", "水泵 · 6 A", "航标 · 4 A"]
-            .map(
-              (n, i) =>
-                '<button id="circuit-' +
-                i +
-                '" aria-pressed="' +
-                state.switches[i] +
-                '">' +
-                n +
-                "</button>",
-            )
-            .join("") +
-          "</div>"
-        : "") +
+      devicePlate(
+        f.fused
+          ? ["吊机 8 A", "水泵 6 A", "航标 4 A"]
+              .map((name, i) =>
+                deviceButton(
+                  "circuit-" + i,
+                  name,
+                  122 + i * 49,
+                  23,
+                  39,
+                  90,
+                  false,
+                  state.switches[i],
+                ),
+              )
+              .join("")
+          : "",
+      ) +
       (message ? hint(message, true) : "") +
       actions(
         f.valve && !f.fused
@@ -605,6 +639,7 @@ function breaker(message = "") {
         btn("leave", "合上柜门"),
       ),
   );
+  paintInspection("feeder", state);
   bind("leave", closePanel);
   bind("install", () => {
     const i = state.bag.indexOf("fuse");
@@ -654,13 +689,26 @@ function receiver(message = "") {
         ? "岸灯已经认得出轮廓。找到穗禾守听的频率，把进港灯号报给她。"
         : "旋钮通着电。隔着舷窗望去，供驳船辨认航道的领航灯还没亮。",
     ) +
-      '<div class="radio-face"><canvas class="wave" id="wave" width="340" height="42" aria-hidden="true"></canvas><div class="tune-row">' +
-      btn("lower", "−", "", state.dial === 0) +
-      '<div class="dial">' +
+      devicePlate(
+        '<input id="tune-knob" class="tune-knob" type="range" min="0" max="4" step="1" value="' +
+          state.dial +
+          '" aria-label="拖动调谐旋钮" aria-valuetext="' +
+          FREQ[state.dial] +
+          ' MHz" title="左右拖动调谐旋钮">' +
+          deviceButton("lower", "降低频率", 203, 88, 33, 30, state.dial === 0) +
+          deviceButton(
+            "higher",
+            "提高频率",
+            237,
+            88,
+            33,
+            30,
+            state.dial === FREQ.length - 1,
+          ),
+      ) +
+      '<span class="frequency-readout" aria-label="当前频率">' +
       FREQ[state.dial] +
-      " <small>MHz</small></div>" +
-      btn("higher", "+", "", state.dial === FREQ.length - 1) +
-      "</div></div>" +
+      " MHz</span>" +
       hint(
         message ||
           (tuned ? "扬声器里有人在叫「穗禾」。" : "扬声器里只有起伏的底噪。"),
@@ -671,50 +719,31 @@ function receiver(message = "") {
         btn("leave", "放下话筒"),
       ),
   );
-  const w = $("#wave"),
-    c = w.getContext("2d");
-  c.strokeStyle = "#354c38";
-  c.lineWidth = 1;
-  for (let x = 0; x < 340; x += 17) {
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.lineTo(x, 42);
-    c.stroke();
+  paintInspection("radio", state);
+  function tune(value) {
+    state.dial = Math.max(0, Math.min(FREQ.length - 1, value));
+    Ambience.note(350 + state.dial * 50, 0.1, 0.05, "triangle");
+    sync();
+    const knob = $("#tune-knob");
+    knob.value = state.dial;
+    knob.setAttribute("aria-valuetext", FREQ[state.dial] + " MHz");
+    $(".frequency-readout").textContent = FREQ[state.dial] + " MHz";
+    $("#lower").disabled = state.dial === 0;
+    $("#higher").disabled = state.dial === FREQ.length - 1;
+    const status = panel.querySelector(".hint");
+    status.classList.remove("warn");
+    status.textContent =
+      state.dial === 2
+        ? "扬声器里有人在叫「穗禾」。"
+        : "扬声器里只有起伏的底噪。";
+    paintInspection("radio", state);
   }
-  for (let y = 2; y < 42; y += 10) {
-    c.beginPath();
-    c.moveTo(0, y);
-    c.lineTo(340, y);
-    c.stroke();
-  }
-  c.strokeStyle = "#b5d791";
-  c.beginPath();
-  for (let x = 0; x < 340; x++) {
-    const y =
-      21 +
-      (tuned
-        ? Math.sin(x * 0.22) * Math.sin(x * 0.052) * 13
-        : Math.sin(x * 1.16 + state.dial) * Math.cos(x * 0.37) * 4) +
-      Math.sin(x * 2.6) * 1.2;
-    if (x === 0) c.moveTo(x, y);
-    else c.lineTo(x, y);
-  }
-  c.stroke();
-  for (const [id, change] of [
-    ["lower", -1],
-    ["higher", 1],
-  ])
-    bind(id, () => {
-      state.dial = Math.max(0, Math.min(FREQ.length - 1, state.dial + change));
-      Ambience.note(350 + state.dial * 50, 0.1, 0.05, "triangle");
-      sync();
-      receiver();
-      const b = document.getElementById(id);
-      if (!b.disabled) b.focus();
-    });
+  $("#tune-knob").oninput = (e) => tune(Number(e.target.value));
+  bind("lower", () => tune(state.dial - 1));
+  bind("higher", () => tune(state.dial + 1));
   bind("leave", closePanel);
   bind("transmit", () => {
-    if (!tuned) {
+    if (state.dial !== 2) {
       receiver("呼号发出去，两阵杂音后，始终没有回音。");
       return;
     }
@@ -835,8 +864,8 @@ function trip(dest) {
     "WEST CATWALK  /  TIDE CROSSING",
     "穿过检修栈道",
     '<div class="crossing-plate"><img src="' +
-      CATWALK_ART +
-      '" alt="西汊栈道穿过排污涵洞，横风把盐雾吹过外侧护栏。"><canvas id="spray" width="800" height="450" aria-hidden="true"></canvas><div class="tide-stamp">' +
+      (state.flags.ending ? PAINT["crossing-night"] : CATWALK_ART) +
+      '" alt="西汊栈道穿过排污涵洞，横风把盐雾吹过外侧护栏。"><canvas id="spray" width="512" height="288" aria-hidden="true"></canvas><div class="tide-stamp">' +
       t[0] +
       "　" +
       t[1].toFixed(1) +
@@ -1207,8 +1236,8 @@ drawIdentity();
 new ResizeObserver(resize).observe($("#viewport"));
 art.addEventListener("load", () => setAtmosphere());
 $("#hotspots").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-spot]");
-  if (b) spot(b.dataset.spot);
+  const b = e.target.closest("[data-spot], [data-part]");
+  if (b) spot(b.dataset.spot || b.dataset.part);
 });
 $("#slots").addEventListener("click", (e) => {
   const b = e.target.closest("[data-slot]");
@@ -1239,7 +1268,9 @@ document.addEventListener("keydown", (e) => {
   )
     return;
   if (!overlay.hidden && e.key === "Tab") {
-    const btns = [...panel.querySelectorAll("button:not(:disabled)")];
+    const btns = [
+      ...panel.querySelectorAll("button:not(:disabled),input:not(:disabled)"),
+    ];
     const first = btns[0],
       last = btns.at(-1);
     if (
@@ -1274,8 +1305,4 @@ function resumeAudio() {
 }
 document.addEventListener("pointerdown", resumeAudio, { once: true });
 document.addEventListener("keydown", resumeAudio, { once: true });
-Object.values(ART).forEach((url) => {
-  const im = new Image();
-  im.src = url;
-});
 sync();

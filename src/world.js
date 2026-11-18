@@ -1,13 +1,50 @@
 "use strict";
-const ART = {
-  ferry: "assets/art/ferry.png",
-  wheelhouse: "assets/art/wheelhouse.png",
-  pump: "assets/art/pump.png",
-  drained: "assets/art/drained.png",
-  homecoming: "assets/art/homecoming.png",
+const PAINT = {
+  "bridge-view-night": "assets/paint/bridge-view-night.png",
+  "pump-hall-night": "assets/paint/pump-hall-night.png",
+  "crossing-night": "assets/paint/crossing-night.png",
+
+  "sump-water": "assets/paint/sump-water.png",
+  "inside-locker": "assets/paint/inside-locker.png",
+  "shelf-fuse": "assets/paint/shelf-fuse.png",
+  "shelf-filter": "assets/paint/shelf-filter.png",
+  "feeder-face": "assets/paint/feeder-face.png",
+  "radio-face": "assets/paint/radio-face.png",
+
+  barge: "assets/paint/barge.png",
+  booth: "assets/paint/booth.png",
+  "booth-night": "assets/paint/booth-night.png",
+  "bridge-desk": "assets/paint/bridge-desk.png",
+  "bridge-frame": "assets/paint/bridge-frame.png",
+  "bridge-view": "assets/paint/bridge-view.png",
+  "chart-table": "assets/paint/chart-table.png",
+  crossing: "assets/paint/crossing.png",
+  helm: "assets/paint/helm.png",
+  hull: "assets/paint/hull.png",
+  "hull-night": "assets/paint/hull-night.png",
+  "hull-reflection": "assets/paint/hull-reflection.png",
+  "locker-open": "assets/paint/locker-open.png",
+  "locker-shut": "assets/paint/locker-shut.png",
+  pier: "assets/paint/pier.png",
+  "pier-night": "assets/paint/pier-night.png",
+  "pump-casting": "assets/paint/pump-casting.png",
+  "pump-feeder": "assets/paint/pump-feeder.png",
+  "pump-grating": "assets/paint/pump-grating.png",
+  "pump-hall": "assets/paint/pump-hall.png",
+  "pump-valve": "assets/paint/pump-valve.png",
+  radio: "assets/paint/radio.png",
+  river: "assets/paint/river.png",
+  "river-night": "assets/paint/river-night.png",
 };
-const CATWALK_ART = "assets/art/catwalk.png";
-const FAN_SPRITE = "assets/art/fan-rotor.png";
+const ART = {
+  wheelhouseNight: PAINT["bridge-view-night"],
+  pumpNight: PAINT["pump-hall-night"],
+  ferry: PAINT.river,
+  homecoming: PAINT["river-night"],
+  wheelhouse: PAINT["bridge-view"],
+  pump: PAINT["pump-hall"],
+};
+const CATWALK_ART = PAINT.crossing;
 const ITEMS = {
   water: {
     name: "军绿水壶",
@@ -52,19 +89,19 @@ const SCENES = {
     weather: "薄暮",
     neighbors: ["wheelhouse"],
     spots: [
-      { id: "locker", x: 0.06, y: 0.535, label: "搜查值班柜", icon: "box" },
+      { id: "locker", x: 0.03906, y: 0.5, label: "搜查值班柜", icon: "box" },
       {
         id: "deskRadio",
-        x: 0.144,
-        y: 0.635,
+        x: 0.10938,
+        y: 0.57292,
         label: "值班收音机",
         icon: "radio",
       },
-      { id: "mast", x: 0.454, y: 0.365, label: "观察航标塔", icon: "eye" },
+      { id: "mast", x: 0.39258, y: 0.34722, label: "观察航标塔", icon: "eye" },
       {
         id: "board",
-        x: 0.656,
-        y: 0.664,
+        x: 0.55078,
+        y: 0.61458,
         label: "登上渡船",
         icon: "exit",
         to: "wheelhouse",
@@ -79,13 +116,31 @@ const SCENES = {
     weather: "舱内",
     neighbors: ["ferry", "pump"],
     spots: [
-      { id: "passage", x: 0.076, y: 0.47, label: "走出驾驶舱", icon: "exit" },
-      { id: "chart", x: 0.39, y: 0.845, label: "检查航道图桌", icon: "search" },
-      { id: "engine", x: 0.295, y: 0.54, label: "舵机下的餐盒", icon: "box" },
+      {
+        id: "passage",
+        x: 0.07617,
+        y: 0.44444,
+        label: "走出驾驶舱",
+        icon: "exit",
+      },
+      {
+        id: "chart",
+        x: 0.38281,
+        y: 0.80208,
+        label: "检查航道图桌",
+        icon: "search",
+      },
+      {
+        id: "engine",
+        x: 0.24414,
+        y: 0.67708,
+        label: "舵机下的餐盒",
+        icon: "box",
+      },
       {
         id: "radio",
-        x: 0.865,
-        y: 0.534,
+        x: 0.8457,
+        y: 0.53819,
         label: "船用电台",
         icon: "radio",
         left: true,
@@ -100,20 +155,26 @@ const SCENES = {
     weather: "盐雾",
     neighbors: ["wheelhouse"],
     spots: [
-      { id: "valve", x: 0.175, y: 0.425, label: "旁通阀轮", icon: "search" },
-      { id: "pool", x: 0.317, y: 0.799, label: "检查集水井", icon: "eye" },
+      {
+        id: "valve",
+        x: 0.16602,
+        y: 0.43056,
+        label: "旁通阀轮",
+        icon: "search",
+      },
+      { id: "pool", x: 0.22852, y: 0.71875, label: "检查集水井", icon: "eye" },
       {
         id: "back",
-        x: 0.673,
-        y: 0.507,
+        x: 0.66211,
+        y: 0.45486,
         label: "沿栈道回船",
         icon: "exit",
         to: "wheelhouse",
       },
       {
         id: "breaker",
-        x: 0.923,
-        y: 0.46,
+        x: 0.9082,
+        y: 0.48264,
         label: "应急馈电柜",
         icon: "bolt",
         left: true,
@@ -197,4 +258,126 @@ function primarySpot(s) {
   if (loc === "wheelhouse")
     return !f.chart ? "chart" : f.power ? "radio" : "passage";
   return !f.valve ? "valve" : !f.power ? "breaker" : "back";
+}
+
+// Native-pixel contours are the picking geometry as well as the artist's guide.
+const PARTS = {
+  ferry: {
+    locker: [
+      [4, 115],
+      [40, 115],
+      [40, 177],
+      [4, 181],
+    ],
+    deskRadio: [
+      [43, 153],
+      [71, 152],
+      [72, 177],
+      [43, 177],
+    ],
+    mast: [
+      [196, 77],
+      [206, 77],
+      [209, 145],
+      [192, 145],
+    ],
+    board: [
+      [216, 206],
+      [312, 149],
+      [333, 150],
+      [333, 158],
+      [246, 218],
+      [219, 214],
+    ],
+    moored: [
+      [121, 148],
+      [186, 148],
+      [187, 169],
+      [128, 175],
+    ],
+  },
+  wheelhouse: {
+    passage: [
+      [9, 81],
+      [19, 62],
+      [61, 68],
+      [69, 78],
+      [63, 177],
+      [8, 190],
+    ],
+    engine: [
+      [107, 188],
+      [137, 186],
+      [140, 200],
+      [111, 204],
+    ],
+    chart: [
+      [15, 210],
+      [101, 200],
+      [282, 239],
+      [218, 274],
+      [8, 239],
+    ],
+    radio: [
+      [371, 142],
+      [383, 129],
+      [481, 126],
+      [492, 141],
+      [482, 177],
+      [369, 181],
+    ],
+  },
+  pump: {
+    valve: [
+      [52, 114],
+      [59, 98],
+      [79, 90],
+      [102, 93],
+      [116, 111],
+      [119, 132],
+      [111, 151],
+      [88, 162],
+      [64, 155],
+      [52, 139],
+    ],
+    pool: [
+      [6, 211],
+      [164, 183],
+      [173, 210],
+      [74, 269],
+      [4, 261],
+    ],
+    back: [
+      [307, 100],
+      [370, 99],
+      [369, 155],
+      [309, 158],
+    ],
+    breaker: [
+      [429, 61],
+      [501, 51],
+      [509, 196],
+      [434, 206],
+    ],
+  },
+};
+function hitRegions(scene, ending) {
+  return Object.entries(PARTS[scene])
+    .filter(([id]) => id !== "moored" || ending)
+    .map(([id, points]) => {
+      const name =
+        SCENES[scene].spots.find((s) => s.id === id)?.label || "登门拜访穗禾";
+      return (
+        '<button type="button" aria-hidden="true" tabindex="-1" data-part="' +
+        id +
+        '" class="part-region" title="' +
+        name +
+        '" style="clip-path:polygon(' +
+        points
+          .map(([x, y]) => (x / 512) * 100 + "% " + (y / 288) * 100 + "%")
+          .join(",") +
+        ')"></button>'
+      );
+    })
+    .join("");
 }

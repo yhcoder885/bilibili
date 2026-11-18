@@ -102,253 +102,541 @@ const Ambience = (() => {
   });
   return { toggle, setScene, tick, note };
 })();
+const paintImages = new Map();
+function painted(name) {
+  if (!paintImages.has(name)) {
+    const img = new Image();
+    img.src = PAINT[name];
+    paintImages.set(name, img);
+  }
+  return paintImages.get(name);
+}
+function drawPlate(ctx, name) {
+  const image = painted(name);
+  if (image.complete && image.naturalWidth) ctx.drawImage(image, 0, 0);
+}
+function pixel(ctx, x, y, width, height, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), width, height);
+}
+function pixelLine(ctx, ax, ay, bx, by, color, width = 1) {
+  const steps = Math.max(
+    1,
+    Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay))),
+  );
+  ctx.fillStyle = color;
+  for (let i = 0; i <= steps; i++) {
+    const k = i / steps;
+    ctx.fillRect(
+      Math.round(ax + (bx - ax) * k),
+      Math.round(ay + (by - ay) * k),
+      width,
+      width,
+    );
+  }
+}
+function fillShape(ctx, points, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fill();
+}
+
 const Atmosphere = (() => {
-  const canvas = document.getElementById("scene-fx"),
-    ctx = canvas.getContext("2d");
+  const canvas = document.getElementById("scene-fx");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
   let scene,
-    source,
-    frame = 0,
-    powered = false,
-    reduced = false,
-    rendered = -1;
-  const W = 800,
-    H = 450,
-    rotor = new Image();
-  rotor.src = FAN_SPRITE;
-  const originalCabinet = new Image();
-  originalCabinet.src = ART.pump;
-  // Each span follows the actual waterline and ends before the quay, rail or hull.
-  const waters = {
-    ferry: [
-      [
-        0.198, 0.567, 0.526, 0.567, 0.522, 0.628, 0.45, 0.633, 0.392, 0.656,
-        0.383, 0.625, 0.2, 0.669,
-      ],
-      [0.207, 0.68, 0.223, 0.678, 0.222, 0.729, 0.207, 0.741],
-      [0.252, 0.688, 0.284, 0.68, 0.285, 0.709, 0.252, 0.723],
-      [0.98, 0.774, 1, 0.747, 1, 0.908, 0.971, 0.88],
-    ],
-    wheelhouse: [
-      [0.389, 0.401, 0.518, 0.402, 0.515, 0.448, 0.384, 0.445],
-      [0.552, 0.404, 0.663, 0.405, 0.658, 0.456, 0.545, 0.453],
-      [0.835, 0.408, 0.987, 0.413, 0.988, 0.451, 0.83, 0.451],
-    ],
-    pump: [
-      [
-        0.139, 0.806, 0.313, 0.79, 0.313, 0.775, 0.434, 0.772, 0.431, 0.85,
-        0.306, 0.991, 0.11, 0.992, 0.122, 0.943, 0.136, 0.921,
-      ],
-      [0.636, 0.56, 0.666, 0.558, 0.708, 0.562, 0.709, 0.593, 0.634, 0.591],
-    ],
-  };
-  waters.homecoming = [
-    [
-      0.202, 0.649, 0.428, 0.642, 0.424, 0.683, 0.36, 0.698, 0.286, 0.729,
-      0.235, 0.744, 0.204, 0.756,
-    ],
-    waters.ferry[3],
-  ];
-  waters.drained = [
-    [0.284, 0.931, 0.31, 0.926, 0.31, 0.955, 0.277, 0.956],
-    waters.pump[1],
-  ];
-  function path(poly) {
-    ctx.beginPath();
-    ctx.moveTo(poly[0] * W, poly[1] * H);
-    for (let i = 2; i < poly.length; i += 2)
-      ctx.lineTo(poly[i] * W, poly[i + 1] * H);
-    ctx.closePath();
-  }
-  function water(t) {
-    for (const poly of waters[scene]) {
-      ctx.save();
-      path(poly);
-      ctx.clip();
-      const ys = poly.filter((_, i) => i % 2 === 1);
-      const start = Math.floor(Math.min(...ys) * H),
-        end = Math.ceil(Math.max(...ys) * H);
-      for (let y = start; y < end; y += 2) {
-        const dx = Math.round(
-          1.35 * Math.sin(y * 1.16 + t * 1.7) +
-            0.65 * Math.sin(y * 0.4 - t * 1.1),
-        );
-        if (dx) ctx.drawImage(source, 0, y, W, 2, dx, y, W, 2);
-      }
-      ctx.restore();
-    }
-  }
-  function point(x, y, color, w = 1, h = 1) {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.round(x), Math.round(y), w, h);
-  }
-  function beacon(t) {
-    const obstacle = Math.max(0, 1 - (t % 4) * 2.8);
-    point(362, 157, "rgba(255,113,74," + obstacle + ")", 2, 2);
-    const phase = t % 5;
-    const lit =
-      phase < 0.26 ||
-      (phase > 0.59 && phase < 0.85) ||
-      (phase > 1.24 && phase < 2.24);
-    if (!powered || !lit) return;
-    point(362, 185, "#ffe7a3", 3, 2);
-    point(361, 186, "#e7b878", 1);
-    for (let i = 0; i < 4; i++) {
-      const y = 259 + i * 3;
-      point(
-        362 + Math.sin(t * 2 + i) * 2,
+    voyage,
+    reduced,
+    dirty = true,
+    previousFrame = -1;
+  let waterLevel = 0,
+    valveTarget = false,
+    drainStart = 0;
+  const W = 512,
+    H = 288;
+
+  function river(t, night) {
+    // Wave crests at a distance occupy a single pixel. Near the viewer they
+    // lengthen and the wind breaks up the vertical column of the reflection.
+    for (let i = 0; i < 180; i++) {
+      const d = Math.pow((i * 0.618034) % 1, 1.38);
+      const y = 148 + d * 128;
+      const center = i * 37.47 + 2 * Math.sin(i * 0.73 + t * (0.52 + d * 0.5));
+      const x = center % W;
+      const light = Math.max(0, 1 - Math.abs(x - 164) / (7 + d * 69));
+      const fade = 0.5 + 0.5 * Math.sin(t * (0.58 + d) + i * 3.31);
+      if (fade < 0.3) continue;
+      const rgb = night
+        ? "194,175,169"
+        : light > 0.3
+          ? "255,200,135"
+          : "181,166,171";
+      pixel(
+        ctx,
+        x,
         y,
-        "rgba(241,192,125," + (0.53 - i * 0.08) + ")",
-        i + 1,
+        Math.round(1 + d * 7),
+        1,
+        "rgba(" + rgb + "," + (0.13 + light * 0.6) * fade + ")",
       );
     }
   }
-  function birds(t) {
-    const u = t % 39;
-    if (u > 20) return;
+  function flag(t, x, y) {
+    // The luff is fixed to the halyard; the free edge lags the mast end.
+    for (let i = 0; i < 13; i++) {
+      const k = i / 12,
+        bend =
+          (Math.sin(t * 2.4 - i * 0.3) * 1.8 + Math.sin(t * 1.3 - i * 0.52)) *
+          k;
+      pixel(
+        ctx,
+        x + i,
+        y + i * 0.15 + bend,
+        1,
+        Math.round(5 - k * 1.8),
+        i < 4 ? "#d4b592" : i < 8 ? "#a34f49" : "#b56958",
+      );
+    }
+  }
+  function cabinet(open, taken) {
+    drawPlate(ctx, open ? "locker-open" : "locker-shut");
+    if (!open) return;
+    if (!taken.includes("locker-fuse")) {
+      pixelLine(ctx, 12, 145, 21, 142, "#b8cbac", 2);
+      pixel(ctx, 11, 144, 3, 3, "#d9a557");
+      pixel(ctx, 21, 141, 3, 3, "#d5a966");
+    }
+    if (!taken.includes("locker-filter")) {
+      pixel(ctx, 13, 158, 12, 6, "#c2b28f");
+      pixel(ctx, 18, 158, 3, 6, "#9d6651");
+      pixel(ctx, 13, 159, 5, 1, "#e4cda7");
+    }
+  }
+  function berth(t) {
+    const night = scene === "homecoming",
+      suffix = night ? "-night" : "";
+    river(t, night);
+    const blink = t % 5;
+    if (
+      voyage.flags.power &&
+      (reduced ||
+        blink < 0.28 ||
+        (blink > 0.58 && blink < 0.86) ||
+        (blink > 1.2 && blink < 2.28))
+    ) {
+      pixel(ctx, 200, 100, 3, 2, "#ffde9d");
+      for (let i = 0; i < 5; i++)
+        pixel(
+          ctx,
+          199 + 2 * Math.sin(t * 2 + i),
+          148 + i * 3,
+          2 + i,
+          1,
+          "#bc9884",
+        );
+    }
+    if (night) {
+      drawPlate(ctx, "barge");
+      for (let i = 0; i < 6; i++)
+        pixel(
+          ctx,
+          170 + Math.sin(i + t) * 2,
+          169 + i * 2,
+          2 + (i % 3),
+          1,
+          "#d5a67a",
+        );
+    } else if (!reduced) {
+      const u = t % 49;
+      if (u < 22)
+        for (let i = 0; i < 3; i++) {
+          const x = 118 + u * 4 - i * 7,
+            y = 85 + Math.sin(u * 0.25 + i) * 2 - i * 2;
+          const wing = Math.sin(t * 4 + i) > 0 ? -1 : 1;
+          pixel(ctx, x, y, 2, 1, "#655d70");
+          pixel(ctx, x - 1, y + wing, 1, 1, "#655d70");
+          pixel(ctx, x + 2, y + wing, 1, 1, "#655d70");
+        }
+    }
+    drawPlate(ctx, "hull-reflection");
+    drawPlate(ctx, "hull" + suffix);
+    flag(t, 427, 26);
+    drawPlate(ctx, "pier" + suffix);
+    if (!night) egret(t);
+    else if (!reduced && Math.sin(t * 3) > 0)
+      pixelLine(ctx, 177, 160, 181, 157, "#e4bd75");
+    drawPlate(ctx, "booth" + suffix);
+    cabinet(
+      voyage.seen.includes("locker-opened") ||
+        voyage.taken.includes("locker-fuse"),
+      voyage.taken,
+    );
+  }
+  function egret(t) {
+    // Feet stay on the cleat. Head and neck have a separate feeding pose.
+    const bend = Math.max(0, Math.sin(t * 0.49) - 0.78) * 4;
+    pixelLine(ctx, 169, 191, 169, 196, "#786f58");
+    pixelLine(ctx, 171, 191, 170, 196, "#6a6652");
+    fillShape(
+      ctx,
+      [
+        [166, 186],
+        [170, 184],
+        [172, 187],
+        [171, 191],
+        [167, 191],
+        [164, 189],
+        [161, 190],
+      ],
+      "#c9c3a9",
+    );
+    fillShape(
+      ctx,
+      [
+        [165, 187],
+        [169, 186],
+        [170, 188],
+        [166, 189],
+        [163, 189],
+      ],
+      "#888f8a",
+    );
+    const headX = 172 + bend * 3,
+      headY = 179 + bend * 5;
+    pixelLine(ctx, 169, 186, 171 + bend * 2, 184, "#c9c3a9", 2);
+    pixelLine(ctx, 171 + bend * 2, 184, headX, headY, "#e3d3b1");
+    pixel(ctx, headX, headY, 3, 2, "#e9d9b7");
+    pixel(ctx, headX + 3, headY + 1, 3, 1, "#aa875c");
+  }
+  function fan(t) {
+    const x = 120,
+      y = 43;
+    pixelLine(ctx, 119, 20, 119, 32, "#514f45", 3);
+    ctx.fillStyle = "#293e42";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 16, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (let j = 0; j < 3; j++) {
+      const a = t * 2.2 + (j * Math.PI * 2) / 3;
+      const pt = (r, b) => [
+        x + Math.cos(a + b) * r,
+        y + Math.sin(a + b) * r * 0.89,
+      ];
+      fillShape(
+        ctx,
+        [
+          pt(2, 0),
+          pt(8, -0.33),
+          pt(14, -0.19),
+          pt(14, 0.29),
+          pt(10, 0.54),
+          pt(3, 0.44),
+        ],
+        j === 1 ? "#768677" : "#60786e",
+      );
+    }
+    for (let i = 0; i < 14; i++) {
+      const a = (i * Math.PI) / 7;
+      pixelLine(
+        ctx,
+        x,
+        y,
+        x + 15 * Math.cos(a),
+        y + 14 * Math.sin(a),
+        "#555e53",
+      );
+    }
+    for (const r of [6, 11, 15]) {
+      ctx.strokeStyle = r === 15 ? "#a19276" : "#857e66";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    pixel(ctx, x - 2, y - 2, 5, 4, "#a38d6c");
+  }
+  function bridge(t) {
+    // The windows and door occlude the moving water painted behind them.
+    for (let i = 0; i < 85; i++) {
+      const x = (i * 15.7 + 2 * Math.sin(t * 0.7 + i)) % W;
+      pixel(ctx, x, 135 + (i % 24), 2 + (i % 5), 1, "rgba(218,178,140,.35)");
+    }
+    drawPlate(ctx, "bridge-frame");
+    fan(t);
+    drawPlate(ctx, "bridge-desk");
+    drawPlate(ctx, "helm");
+    const empty = voyage.taken.includes("engine-tin");
+    fillShape(
+      ctx,
+      [
+        [108, 195],
+        [127, 190],
+        [138, 193],
+        [138, 199],
+        [121, 203],
+        [108, 200],
+      ],
+      "#697574",
+    );
+    if (!empty) {
+      pixel(ctx, 117, 190, 11, 7, "#b89161");
+      pixel(ctx, 117, 193, 11, 2, "#97614d");
+    }
+    drawPlate(ctx, "chart-table");
+    drawPlate(ctx, "radio");
+    pixel(ctx, 400 + voyage.dial * 8, 149, 1, 6, "#e5ad6d");
+    if (voyage.flags.chart) {
+      pixelLine(ctx, 189, 230, 203, 233, "#a55342", 1);
+      pixelLine(ctx, 193, 233, 201, 235, "#ae5d46");
+    }
+    if (voyage.flags.power) pixel(ctx, 459, 165, 3, 2, "#dbd799");
+  }
+  function sump(t, level) {
+    const top = 189 + level * 86,
+      far = 163 + level * 50;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, top);
+    ctx.lineTo(315, far);
+    ctx.lineTo(330, far + 23);
+    ctx.lineTo(132 - level * 39, 288);
+    ctx.lineTo(0, 288);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = "#385953";
+    ctx.fillRect(0, 162, 335, 126);
+    const reflection = painted("sump-water");
+    if (reflection.complete && reflection.naturalWidth) {
+      for (let y = 163; y < 288; y += 2) {
+        const sourceY = Math.min(
+          286,
+          Math.max(154, Math.round(y - level * 54)),
+        );
+        const drift = reduced
+          ? 0
+          : Math.round(
+              1.3 * Math.sin(t * 1.3 + y * 0.65) +
+                0.65 * Math.sin(t * 0.9 - y * 0.37),
+            );
+        ctx.drawImage(reflection, 0, sourceY, 339, 2, drift - 2, y, 339, 2);
+      }
+    }
     for (let i = 0; i < 3; i++) {
-      const x = 174 + u * 9 - i * 12,
-        y = 134 + 4 * Math.sin(u * 0.6 + i) - i * 3,
-        rise = Math.sin(u * 5 + i) > 0.2 ? -1 : 1;
-      point(x, y, "#41404d", 2);
-      point(x - 2, y + rise, "#484350", 2);
-      point(x + 2, y + rise, "#484350", 2);
-    }
-  }
-  function dust(t) {
-    for (let i = 0; i < 17; i++) {
-      const x = 135 + ((i * 37 + t * (2 + (i % 3))) % 330),
-        y = 83 + ((i * 13 + t * (2 + (i % 2))) % 204);
-      const a = 0.2 + 0.24 * Math.sin(i * 9 + t);
-      if (a > 0) point(x, y, "rgba(231,217,164," + a + ")");
-    }
-  }
-  function drip(t) {
-    for (let i = 0; i < 2; i++) {
-      const x = i ? 154 : 123,
-        u = (t * 0.76 + i * 0.51) % 1,
-        dropEnd = 0.7;
-      if (u < dropEnd) {
-        point(x, 310 + 66 * (u / dropEnd) ** 2, "rgba(206,224,189,.8)", 1, 2);
-      } else {
-        let k = (u - dropEnd) / (1 - dropEnd);
-        ctx.strokeStyle = "rgba(183,213,162," + (0.7 - k * 0.65) + ")";
+      const q = (t * 0.65 + i * 0.27) % 1,
+        x = 117 + i * 12,
+        y = top + ((far - top) * x) / 315 + 7;
+      if (q > 0.6) {
+        ctx.strokeStyle = "rgba(191,192,152," + (1 - q) * 1.4 + ")";
         ctx.beginPath();
-        ctx.ellipse(x, 377, 1 + k * 14, 1 + k * 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(
+          x,
+          y,
+          2 + (q - 0.6) * 18,
+          1 + (q - 0.6) * 4,
+          0,
+          0,
+          Math.PI * 2,
+        );
         ctx.stroke();
       }
     }
+    ctx.restore();
   }
-  function render(t) {
-    ctx.clearRect(0, 0, W, H);
-    if (!source?.complete || !source.naturalWidth || !scene) return;
-    if (!reduced) {
-      water(t);
-      if (scene === "ferry" || scene === "homecoming") {
-        beacon(t);
-        if (scene === "ferry") birds(t);
+  function plant(t) {
+    sump(t, waterLevel);
+    drawPlate(ctx, "pump-casting");
+    if (waterLevel === 0) drawPlate(ctx, "pump-valve");
+    else {
+      // The six cast spokes turn behind the fixed hub. The wheel occupies
+      // the same pin and never translates over its mounting.
+      const phase = waterLevel * Math.PI * 1.8;
+      for (let i = 0; i < 6; i++) {
+        const a = phase + (i * Math.PI) / 3;
+        pixelLine(
+          ctx,
+          85,
+          125,
+          85 + Math.cos(a) * 28,
+          125 + Math.sin(a) * 30,
+          "#874e39",
+          4,
+        );
+        pixelLine(
+          ctx,
+          85,
+          124,
+          85 + Math.cos(a) * 28,
+          124 + Math.sin(a) * 30,
+          "#c08050",
+          1,
+        );
       }
-      if (scene === "pump" || scene === "drained") {
-        dust(t);
-        if (scene === "pump") drip(t);
-      }
-      if (scene === "wheelhouse") {
-        if (rotor.complete && rotor.naturalWidth) {
-          const f = Math.floor(t * 13) % 30;
-          ctx.drawImage(
-            rotor,
-            (f % 6) * 94,
-            Math.floor(f / 6) * 97,
-            94,
-            97,
-            126,
-            7,
-            94,
-            97,
-          );
-        }
-        ctx.fillStyle = "rgba(116,213,106,.15)";
-        ctx.fillRect(664, 218 + (Math.floor(t * 8) % 22), 31, 1);
+      const wheel = painted("pump-valve");
+      if (wheel.complete && wheel.naturalWidth) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(85, 125, 36, 38, 0, 0, Math.PI * 2);
+        ctx.ellipse(85, 125, 27, 29, 0, 0, Math.PI * 2, true);
+        ctx.clip();
+        ctx.drawImage(wheel, 0, 0);
+        ctx.restore();
+        ctx.drawImage(wheel, 77, 117, 16, 16, 77, 117, 16, 16);
       }
     }
-    if (
-      scene === "drained" &&
-      !powered &&
-      originalCabinet.complete &&
-      originalCabinet.naturalWidth
-    ) {
-      ctx.drawImage(originalCabinet, 730, 155, 22, 20, 730, 155, 22, 20);
+    drawPlate(ctx, "pump-grating");
+    drawPlate(ctx, "pump-feeder");
+    const f = voyage.flags;
+    for (let i = 0; i < 3; i++) {
+      const x = 448 + i * 16,
+        y = voyage.switches[i] ? 135 : 148;
+      pixel(ctx, x, y, 8, 4, voyage.switches[i] ? "#bca57d" : "#747b6c");
+      pixel(ctx, x, y, 7, 1, "#d1ba94");
     }
-    if (scene === "wheelhouse" && powered) {
-      point(657, 251, "#bcf19b", 4, 2);
+    if (f.fused) {
+      pixelLine(ctx, 453, 174, 477, 171, "#b5c8ae", 3);
+      pixel(ctx, 452, 172, 3, 5, "#dbb578");
+      pixel(ctx, 476, 169, 3, 5, "#c79e67");
     }
+    pixelLine(ctx, 468, 92, f.power ? 474 : 459, f.power ? 82 : 96, "#905e45");
+    if (f.power) {
+      pixel(ctx, 465, 111, 5, 4, "#acd28e");
+      pixel(ctx, 466, 111, 3, 2, "#ddedaf");
+    }
+    if (waterLevel < 0.92 && !reduced) {
+      const q = (t * 0.65) % 1;
+      if (q < 0.6)
+        pixel(
+          ctx,
+          129,
+          169 + Math.pow(q / 0.6, 2) * (13 + 65 * waterLevel),
+          1,
+          2,
+          "#b3b7a2",
+        );
+    }
+    if (!reduced)
+      for (let i = 0; i < 10; i++) {
+        const x = 46 + ((i * 31 + t * (0.8 + (i % 3))) % 240),
+          y = 65 + ((i * 13 + t * (0.4 + (i % 2))) % 82);
+        pixel(
+          ctx,
+          x,
+          y,
+          1,
+          1,
+          "rgba(234,221,172," + (0.17 + 0.17 * Math.sin(t + i)) + ")",
+        );
+      }
   }
   function loop(ms) {
-    const f = Math.floor(ms / (1000 / 14));
-    if (!document.hidden && f !== frame) {
-      frame = f;
+    const frame = Math.floor(ms / 75);
+    if (!document.hidden && scene && (dirty || frame !== previousFrame)) {
+      const t = reduced ? 0 : ms / 1000;
+      if (!reduced || dirty) {
+        ctx.clearRect(0, 0, W, H);
+        if (scene === "pump") {
+          if (valveTarget)
+            waterLevel = reduced
+              ? 1
+              : Math.max(0, Math.min(1, (ms - drainStart) / 2900));
+          plant(t);
+        } else if (scene === "wheelhouse") bridge(t);
+        else berth(t);
+        if (voyage.flags.ending && scene !== "homecoming") {
+          ctx.save();
+          ctx.globalCompositeOperation = "source-atop";
+          ctx.fillStyle = "rgba(23,36,60,.36)";
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+      }
+      previousFrame = frame;
+      dirty = false;
       Ambience.tick(ms / 1000);
-      if (!reduced || rendered !== 0) render(ms / 1000);
-      rendered = 0;
     }
     requestAnimationFrame(loop);
   }
+  Object.keys(PAINT).forEach((name) =>
+    painted(name).addEventListener("load", () => {
+      dirty = true;
+    }),
+  );
   requestAnimationFrame(loop);
   return {
-    set(id, img, on, lowMotion) {
+    set(id, state, noMotion) {
+      const entering = scene !== id;
+      if (id === "pump") {
+        if (entering || !state.flags.valve) {
+          waterLevel = state.flags.valve ? 1 : 0;
+          drainStart = performance.now() - waterLevel * 2900;
+        } else if (state.flags.valve && !valveTarget) {
+          drainStart = performance.now();
+          waterLevel = 0;
+        }
+      }
+      valveTarget = state.flags.valve;
+      voyage = state;
       scene = id;
-      source = img;
-      powered = on;
-      reduced = lowMotion;
-      rendered = -1;
-      Ambience.setScene(
-        id === "drained" ? "pump" : id === "homecoming" ? "ferry" : id,
-      );
-      ctx.clearRect(0, 0, W, H);
+      reduced = noMotion;
+      dirty = true;
+      Ambience.setScene(id === "homecoming" ? "ferry" : id);
     },
   };
 })();
 
-// Spray originates above the outfall and breaks up before it reaches the near rail.
 function watchCrosswind(canvas, peakSalt, reduced, onChange) {
-  const ctx = canvas.getContext("2d");
-  const start = performance.now();
-  const droplets = Array.from({ length: 145 }, (_, i) => ({
-    offset: (i * 0.618034) % 1,
-    height: (i * 0.414214) % 1,
-    lane: (i * 0.732051) % 1,
-  }));
-  let lastFrame = -1;
-  function draw(ms) {
+  const ctx = canvas.getContext("2d"),
+    start = performance.now();
+  let last = -1;
+  function frame(ms) {
     if (!canvas.isConnected || canvas.closest("[hidden]")) return;
-    const elapsed = (ms - start) / 1000;
-    const frame = Math.floor(elapsed * 12);
-    if (frame !== lastFrame && !document.hidden) {
-      lastFrame = frame;
-      const wind = (1 + Math.cos((elapsed * Math.PI) / 4.3)) / 2;
-      const cost = Math.round(peakSalt * (0.28 + 0.72 * wind));
-      onChange(cost, wind);
-      ctx.clearRect(0, 0, 800, 450);
-      if (!reduced) {
-        for (const d of droplets) {
-          const u = (d.offset + elapsed * (0.105 + d.lane * 0.07)) % 1;
-          const x = 340 + 300 * u + d.lane * 30;
-          const y =
-            210 - 46 * u - Math.sin(Math.PI * u) * d.height * (7 + wind * 13);
-          const alpha =
-            Math.sin(Math.PI * u) *
-            (0.15 + 0.53 * wind) *
-            (1 - d.height * 0.45);
-          ctx.fillStyle = "rgba(235,198,203," + alpha + ")";
-          ctx.fillRect(
-            Math.round(x),
-            Math.round(y),
-            1 + Math.round(wind + d.lane),
+    const t = (ms - start) / 1000,
+      f = Math.floor(t * 12);
+    if (f !== last && !document.hidden) {
+      last = f;
+      const wind = (1 + Math.cos((t * Math.PI) / 4.3)) / 2;
+      onChange(Math.round(peakSalt * (0.28 + 0.72 * wind)), wind);
+      ctx.clearRect(0, 0, 512, 288);
+      // Successive cloth rings lag the swivel. Gravity takes over as the
+      // crosswind relaxes, giving the player a physical cue for the crossing.
+      const sway = reduced ? 0 : t;
+      const rings = Array.from({ length: 6 }, (_, i) => [
+        324 + i * (2.4 + wind * 2.3),
+        117 + i * (1 - wind) * 2.7 + Math.sin(sway * 3 - i * 0.7) * i * 0.3,
+        3.1 - i * 0.34,
+      ]);
+      for (let i = 1; i < rings.length; i++) {
+        const [x, y, r] = rings[i - 1],
+          [u, v, s] = rings[i];
+        fillShape(
+          ctx,
+          [
+            [x, y - r],
+            [u, v - s],
+            [u, v + s],
+            [x, y + r],
+          ],
+          i % 2 ? "#c07352" : "#dfbd8a",
+        );
+      }
+      if (!reduced)
+        for (let i = 0; i < 150; i++) {
+          const k = (i * 0.61803 + t * (0.08 + (i % 4) * 0.013)) % 1;
+          const x = 226 + k * 172,
+            y = 160 - 22 * k - Math.sin(k * Math.PI) * (i % 17) * wind;
+          pixel(
+            ctx,
+            x,
+            y,
+            1 + Math.round(wind),
             1,
+            "rgba(231,202,198," + Math.sin(k * Math.PI) * wind * 0.66 + ")",
           );
         }
-      }
     }
-    requestAnimationFrame(draw);
+    requestAnimationFrame(frame);
   }
-  draw(start);
+  frame(start);
 }

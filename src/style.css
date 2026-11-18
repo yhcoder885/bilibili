@@ -1391,3 +1391,124 @@ footer {
     gap: 4px;
   }
 }
+.part-region {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  z-index: 0;
+  background: transparent;
+}
+.inspection {
+  position: relative;
+  margin: 12px 0 8px;
+  aspect-ratio: 288 / 140;
+  background: #384843;
+  border: 1px solid #697663;
+  overflow: hidden;
+}
+.inspection-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.part-control {
+  position: absolute;
+  border: 1px solid transparent;
+  padding: 0;
+}
+.part-control:hover,
+.part-control:focus-visible {
+  border: 1px dashed #f2d59f;
+  background: #fff4bc11;
+  outline: 0;
+}
+.part-control span {
+  opacity: 0;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 4px;
+  background: #1b231df2;
+  color: #f3d9a9;
+  font: 10px var(--sans);
+}
+.part-control:hover span,
+.part-control:focus-visible span {
+  opacity: 1;
+}
+.frequency-readout {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+@media (min-width: 850px) {
+  #overlay[data-inspection] {
+    align-items: center;
+    justify-items: end;
+    background: linear-gradient(90deg, #1018100a 20%, #10181025 56%, #1018109c);
+    padding: 30px 3.8vw;
+  }
+  #overlay[data-inspection="left"] {
+    justify-items: start;
+    background: linear-gradient(
+      270deg,
+      #1018100a 20%,
+      #10181025 56%,
+      #1018109c
+    );
+  }
+  #overlay[data-inspection] #panel {
+    width: min(410px, 38vw);
+    padding: 22px 24px;
+    box-shadow: 0 10px 28px #07100c66;
+  }
+  #overlay[data-inspection] #panel h2 {
+    font-size: 25px;
+    margin-bottom: 9px;
+  }
+  #overlay[data-inspection] .prose {
+    font-size: 13px;
+  }
+}
+#stage.inspect-world .caption,
+#stage.inspect-world .hot,
+#stage.inspect-world .marker-toggle {
+  opacity: 0;
+}
+.scene-shade {
+  background: linear-gradient(
+    0deg,
+    rgba(9, 19, 18, 0.55) 0%,
+    rgba(10, 18, 17, 0.21) 16%,
+    transparent 33%,
+    transparent 84%,
+    rgba(14, 18, 21, 0.12) 100%
+  );
+}
+@media (max-width: 650px) {
+  .scene-shade {
+    background: linear-gradient(0deg, #19221d33, transparent 23%);
+  }
+}
+.tune-knob {
+  position: absolute;
+  left: 71%;
+  top: 20%;
+  width: 21%;
+  height: 46%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.inspection:has(.tune-knob:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
