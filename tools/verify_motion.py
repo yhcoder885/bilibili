@@ -29,22 +29,18 @@ def inspect(page, name, area, min_changes):
     x, y, w, h = area
     moving = np.count_nonzero(regions[y : y + h, x : x + w] > 8)
     assert moving >= min_changes, (name, moving, min_changes)
-    page.locator("#motion").click()
-    expect(page.locator("#motion")).to_have_attribute("aria-pressed", "true")
-    page.wait_for_timeout(200)
-    still = frame(page)
-    page.wait_for_timeout(430)
-    assert np.array_equal(still, frame(page)), name + " moves in reduced-motion mode"
-    page.locator("#motion").click()
-    print(
-        f"{name}: {moving:,} pixels visibly changed in the subject area; reduced-motion capture remained steady."
+    page.locator("#pause").click()
+    page.get_by_role("button", name="环境动态 · 开启").click()
+    page.get_by_role("button", name="继续行动").click()
+    page.wait_for_timeout(350)
+    still = frame(page)[y : y + h, x : x + w].copy()
+    page.wait_for_timeout(470)
+    assert np.array_equal(still, frame(page)[y : y + h, x : x + w]), (
+        name + " background moves in reduced-motion mode"
     )
-
-
-def cross(page, k):
-    page.locator("[data-spot=" + k + "]").click()
-    page.get_by_role("button", name="沿砖墙绕行 · 9 分钟").click()
-    page.wait_for_timeout(250)
+    print(
+        f"{name}: {moving:,} native pixels changed in the scenery. Reduced motion held the same region still."
+    )
 
 
 if __name__ == "__main__":
@@ -64,14 +60,24 @@ if __name__ == "__main__":
         page.on("pageerror", lambda e: errors.append(str(e)))
         url = "http://cinder.test/"
         serve_offline(page, args.html, url, network)
-        page.goto(url)
-        expect(page.locator("#loading")).to_be_hidden()
-        inspect(page, "brickworks", (95, 22, 315, 140), 2900)
-        cross(page, "shop")
-        inspect(page, "workshop", (143, 12, 328, 190), 2000)
-        cross(page, "street")
-        cross(page, "shaft")
-        inspect(page, "shaft", (228, 68, 140, 135), 2500)
+        # Cold-load each checkpoint so actor movement cannot mask scenery defects.
+        for scene, area, minimum in [
+            ("street", (95, 22, 315, 110), 2600),
+            ("shop", (143, 12, 328, 135), 1100),
+            ("shaft", (228, 68, 140, 135), 2500),
+        ]:
+            page.goto(url)
+            page.evaluate(
+                """scene => {
+                localStorage.setItem('cinder-district.hunt.v1', JSON.stringify({scene}));
+                localStorage.setItem('cinder-district.hunt.settings', JSON.stringify({reduced:false}));
+            }""",
+                scene,
+            )
+            page.reload()
+            expect(page.locator("#loading")).to_be_hidden()
+            page.wait_for_timeout(420)
+            inspect(page, scene, area, minimum)
         assert not network, network
         assert not errors, errors
         print("Three scenes ran offline without network requests or runtime errors.")

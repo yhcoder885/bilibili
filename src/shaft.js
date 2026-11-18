@@ -164,18 +164,17 @@
     ctx.globalAlpha = 1;
   }
 
-  function draw(ctx, t, state, images, wind) {
+  function draw(ctx, t, state, images, wind, gateLift) {
     const airflow = clamp(Number.isFinite(wind) ? wind : 0.3);
     const time = Number.isFinite(t) ? t : 0;
     const installed = Boolean(state.installed);
-    const ending = Boolean(state.ending);
+
     let motion = cache.get(ctx);
     if (!motion || time < motion.last) {
       motion = {
         last: time,
         rotor: fract(time * 0.065),
         drive: installed ? time * 1.1 : 0.27,
-        door: ending ? 1 : 0,
       };
       cache.set(ctx, motion);
     }
@@ -183,12 +182,10 @@
     motion.last = time;
     motion.rotor = fract(motion.rotor + dt * (0.035 + 0.12 * airflow));
     if (installed) motion.drive += dt * (1.7 + 2.8 * airflow);
-    // The renderer uses a zero timestamp for the reduced-motion still frame.
-    motion.door =
-      time === 0
-        ? Number(ending)
-        : clamp(motion.door + dt * (ending ? 0.65 : -1.2));
-    const opened = motion.door * motion.door * (3 - 2 * motion.door);
+    const progress = clamp(
+      gateLift ?? (state.gateOpen && !state.ending ? 1 : 0),
+    );
+    const opened = progress * progress * (3 - 2 * progress);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(images[hall], 0, 0);

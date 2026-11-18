@@ -1,48 +1,45 @@
-(() => {
-  "use strict";
+"use strict";
 
-  const SAVE = "cinder-district.save.v1";
-  const SETTINGS = "cinder-district.settings.v1";
-  const START = 16 * 60 + 12;
-  const STORM = 18 * 60;
-  const CAPACITY = 3;
-  const scenes = {
-    street: {
-      name: "砖厂环线",
-      en: "BRICKWORKS LOOP",
-      stash: "道岔石下",
-      spots: { tram: "废线电车", shop: "车轴修配间", shaft: "三号风井" },
-    },
-    shop: {
-      name: "车轴修配间",
-      en: "AXLE WORKSHOP",
-      stash: "门边木箱",
-      spots: { lathe: "停转的车床", locker: "工人铁柜", street: "返回环线" },
-    },
-    shaft: {
-      name: "三号风井",
-      en: "VENT SHAFT 03",
-      stash: "井口壁龛",
-      spots: { fan: "引风机", shelter: "避难隔间", street: "返回环线" },
-    },
+window.Game = (() => {
+  const saveKey = "cinder-district.hunt.v1";
+  const settingsKey = "cinder-district.hunt.settings";
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const get = (key) => document.getElementById(key);
+  const names = { street: "砖厂环线", shop: "车轴修配间", shaft: "三号风井" };
+  const english = {
+    street: "BRICKWORKS LOOP",
+    shop: "AXLE WORKSHOP",
+    shaft: "VENT SHAFT 03",
   };
-  const items = {
-    wrap: { name: "棉纱布", detail: "扎紧口鼻，可护住两段路。" },
-    tin: { name: "带盖铁罐", detail: "能盛水。修配间的铁柜背后有一根滴水管。" },
-    belt: { name: "传动皮带", detail: "还留着弹性。适配三号风井的引风轮。" },
-    water: { name: "一罐净水", detail: "润去喉头的焦灰，恢复 35 点气息。" },
+  const titles = {
+    water: "用清水冲洗伤口",
+    wrap: "从工具袋取响片",
+    belt: "拆下皮带",
+    fit: "接合绞盘",
+    gate: "钻进防灰闸",
+    toStreet: "返回环线",
+    toShop: "进修配间",
+    toShaft: "下三号井",
   };
-
-  const el = (id) => document.getElementById(id);
-  const validScene = (name) => Object.hasOwn(scenes, name);
-  const validItems = (list) =>
-    Array.isArray(list) ? list.filter((id) => Object.hasOwn(items, id)) : [];
-  const bound = (value, low, high) => Math.max(low, Math.min(high, value));
-  const clock = (minutes) =>
-    [Math.floor(minutes / 60), minutes % 60]
-      .map((n) => String(n).padStart(2, "0"))
-      .join(":");
-
+  const durations = {
+    water: 1.4,
+    wrap: 0.48,
+    belt: 1.1,
+    fit: 1.55,
+    gate: 0.42,
+    toStreet: 0.28,
+    toShop: 0.28,
+    toShaft: 0.28,
+  };
+  const destinations = { toStreet: "street", toShop: "shop", toShaft: "shaft" };
+  const dangerModes = [
+    "suspicion",
+    "chase",
+    "warn",
+    "pounce",
+    "recovery",
+    "search",
+  ];
   function read(key) {
     try {
       return JSON.parse(localStorage.getItem(key));
@@ -50,788 +47,981 @@
       return null;
     }
   }
-  function write(key, data) {
+  function write(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(data));
+      localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      /* This session still plays with in-memory state. */
+      /* Memory play is still available. */
     }
   }
-  function freshState() {
+  const prefs = read(settingsKey) || {};
+  const previousPrefs = read("cinder-district.settings.v1") || {};
+  if (typeof prefs.sound !== "boolean")
+    prefs.sound = previousPrefs.sound === true;
+  if (typeof prefs.reduced !== "boolean")
+    prefs.reduced =
+      typeof previousPrefs.reduced === "boolean"
+        ? previousPrefs.reduced
+        : matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function initial() {
     return {
       scene: "street",
-      day: 1,
-      minutes: START,
-      breath: 100,
-      bag: [],
+      arrival: null,
       taken: [],
-      stash: { street: [], shop: [], shaft: [] },
-      wrap: 0,
+      belt: false,
       installed: false,
-      aligned: false,
-      louver: 0.24,
+      gateOpen: false,
       ending: false,
-      shelteredOnce: false,
-      windShift: 0,
-      log: [
-        {
-          day: 1,
-          at: START,
-          text: "砖墙上的粉笔字只剩半行：十八点灰暴，三号风井收人。",
-        },
-      ],
+      charges: 2,
+      escapes: 0,
     };
   }
   function restore() {
-    const data = read(SAVE);
-    const base = freshState();
-    if (!data || !validScene(data.scene)) return base;
-    Object.assign(base, data);
-    base.bag = validItems(data.bag).slice(0, CAPACITY);
-    base.stash = Object.fromEntries(
-      Object.keys(scenes).map((id) => [id, validItems(data.stash?.[id])]),
-    );
-    base.taken = Array.isArray(data.taken)
-      ? data.taken.filter((s) => typeof s === "string")
+    const s = read(saveKey);
+    if (!s || !Object.hasOwn(names, s.scene)) return initial();
+    const data = initial();
+    data.scene = s.scene;
+    data.arrival = Object.hasOwn(names, s.arrival) ? s.arrival : null;
+    data.taken = Array.isArray(s.taken)
+      ? s.taken.filter(
+          (v) => v === "belt" || v === "wrap" || v === "shop-water",
+        )
       : [];
-    base.log = Array.isArray(data.log)
-      ? data.log.filter((e) => e && typeof e.text === "string").slice(-32)
-      : [];
-    for (const [key, low, high, fallback] of [
-      ["day", 1, 99999, 1],
-      ["minutes", START, 1439, START],
-      ["breath", 1, 100, 100],
-      ["wrap", 0, 2, 0],
-      ["louver", 0, 1, 0.24],
-    ]) {
-      base[key] = Number.isFinite(data[key])
-        ? bound(data[key], low, high)
-        : fallback;
-    }
-    base.windShift = Number.isFinite(data.windShift) ? data.windShift : 0;
-    return base;
+    for (const name of ["belt", "installed", "gateOpen", "ending"])
+      data[name] = s[name] === true;
+    data.charges = Number.isInteger(s.charges) ? clamp(s.charges, 0, 3) : 2;
+    data.escapes = Number.isInteger(s.escapes) ? Math.max(0, s.escapes) : 0;
+    return data;
   }
-
   const state = restore();
-  const savedSettings = read(SETTINGS) || {};
-  const settings = {
-    sound: savedSettings.sound === true,
-    reduced:
-      typeof savedSettings.reduced === "boolean"
-        ? savedSettings.reduced
-        : window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    markers: savedSettings.markers !== false,
+  const player = {
+    x: 0,
+    y: 0,
+    face: 1,
+    aimX: 1,
+    aimY: 0,
+    pose: "idle",
+    poseAt: 0,
+    poseClock: 0,
+    hp: 2,
+    stamina: 100,
+    crouch: false,
+    hidden: false,
+    running: false,
+    dodging: false,
+    grace: 0,
   };
-  const wind = () => {
-    const t = performance.now() / 1000 + state.windShift;
-    return bound(
-      0.51 + 0.32 * Math.sin(t * 0.19) + 0.13 * Math.sin(t * 0.47 + 0.4),
+  let mode = "loading",
+    elapsed = 0,
+    hunter = null,
+    incoming = null,
+    action = null,
+    gateTimer = state.installed && !state.gateOpen ? 5 : 0;
+  let dodgeLeft = 0,
+    dodgeCooldown = 0,
+    dodgeX = 1,
+    dodgeY = 0,
+    lureCooldown = 0,
+    noiseTime = 0,
+    nearCover = null;
+  let hz = 0,
+    lastPlayerStep = 0,
+    lastHoundStep = 0,
+    lure = null,
+    transition = 0,
+    toastUntil = 0,
+    spawnTime = 0;
+  let caughtDelay = 0,
+    recentThreat = false,
+    notifiedCover = false,
+    knownMode = "";
+  let exhausted = false,
+    escapeAge = 0,
+    escapeFrom = [0, 0];
+  let houndOutside = null;
+  const particles = [];
+  const room = () => Terrain.rooms[state.scene];
+  const wind = () =>
+    clamp(
+      0.53 +
+        0.28 * Math.sin(elapsed * 0.25) +
+        0.18 * Math.sin(elapsed * 0.59 + 0.34),
       0,
       1,
     );
-  };
-  function windName(force) {
-    return force < 0.35 ? "风歇" : force < 0.67 ? "横风" : "强阵风";
+  function cue(name, x) {
+    if (prefs.sound)
+      Soundscape.cue(
+        name,
+        typeof x === "number" ? clamp((x - player.x) / 195, -0.85, 0.85) : 0,
+      );
   }
-  function record(text, elapsed = 0) {
-    state.log.push({ day: state.day, at: state.minutes + elapsed, text });
-    if (state.log.length > 32) state.log.shift();
+  function toast(message, seconds = 2) {
+    get("toast").textContent = message;
+    get("toast").classList.add("show", "visible");
+    toastUntil = performance.now() + seconds * 1000;
   }
-  function cue(name) {
-    if (settings.sound) window.Soundscape?.cue?.(name);
+  function persist() {
+    write(saveKey, state);
   }
-
-  let previousScene = "";
-  let noticeTimer;
-  let dialogRevision = 0;
-  let nextFocus;
-  function toast(text) {
-    const node = el("toast");
-    node.textContent = text;
-    node.classList.add("show", "visible");
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => {
-      node.classList.remove("show", "visible");
-      node.textContent = "";
-    }, 3400);
+  function pose(next) {
+    if (player.pose !== next) {
+      player.pose = next;
+      player.poseAt = elapsed;
+      player.poseClock = 0;
+    }
   }
-  function renderWind() {
-    const force = wind();
-    el("wind-state").textContent = windName(force);
-    const estimate = el("cross-estimate");
-    if (estimate) estimate.textContent = crossingLine(force);
+  function disarmInput() {
+    Controls.reset();
+    player.running = false;
+  }
+  function resetPlayer(location) {
+    Object.assign(player, {
+      x: location[0],
+      y: location[1],
+      face: 1,
+      aimX: 1,
+      aimY: 0,
+      hidden: false,
+      crouch: false,
+      running: false,
+      dodging: false,
+      grace: 1.4,
+      pose: "idle",
+      poseClock: 0,
+      poseAt: elapsed,
+    });
+    exhausted = false;
+    dodgeLeft = 0;
+    dodgeCooldown = 0.2;
+    noiseTime = 0;
+    lure = null;
+    lureCooldown = 0.2;
+    action = null;
+    nearCover = null;
+    particles.length = 0;
+    knownMode = "";
+    recentThreat = false;
+    spawnTime = elapsed;
+  }
+  function spawnHunter(spec, alerted) {
+    houndOutside = null;
+    hunter = Hunt.spawn(state.scene, spec[0], spec[1], spec[2] || 1, alerted);
+    knownMode = hunter.mode;
+  }
+  function loadRoom(follow = false, resume = false) {
+    const r = room();
+    const pos = r.entries[state.arrival] || r.start;
+    resetPlayer(pos);
+    hunter = null;
+    incoming = null;
+    if (resume) houndOutside = null;
+    if (
+      !state.ending &&
+      (follow ||
+        (resume &&
+          ((state.scene === "shop" && state.belt) ||
+            (state.scene === "shaft" && state.installed))))
+    ) {
+      houndOutside = null;
+      incoming = { left: resume ? 5.8 : 4.1, point: pos };
+    } else if (houndOutside?.scene === state.scene) {
+      hunter = houndOutside;
+      knownMode = hunter.mode;
+      houndOutside = null;
+    } else if (state.scene === "street" && !houndOutside) {
+      spawnHunter(r.enemy, false);
+    }
+    transition = 0.27;
+    updateHUD();
+  }
+  function tracksExit() {
+    if (!hunter || hunter.distraction > 0 || !dangerModes.includes(hunter.mode))
+      return false;
+    if (
+      hunter.seenAgo < 1.1 ||
+      hunter.mode === "warn" ||
+      hunter.mode === "pounce"
+    )
+      return true;
+    const distance = Math.hypot(
+      hunter.x - player.x,
+      (hunter.y - player.y) / 0.64,
+    );
+    const wall = Terrain.blockSight(
+      state.scene,
+      hunter.x,
+      hunter.y,
+      player.x,
+      player.y,
+    );
+    return distance < (wall ? 30 : 67);
+  }
+  function enter(dest) {
+    const origin = state.scene;
+    const following = Boolean(incoming) || tracksExit();
+    if (hunter && !following) houndOutside = hunter;
+    state.arrival = origin;
+    state.scene = dest;
+    loadRoom(following);
+    persist();
+    cue("gate");
+    if (following) toast("门外的金属爪声还在靠近", 1.6);
+  }
+  function near() {
+    let best = null,
+      bestDist = Infinity;
+    for (const p of room().points) {
+      if (state.taken.includes(p.id === "water" ? "shop-water" : p.id))
+        continue;
+      const d = Math.hypot(player.x - p.x, (player.y - p.y) * 1.18);
+      if (d < p.r && d < bestDist) {
+        best = p;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+  function target() {
+    if (state.scene === "street")
+      return state.belt || state.installed ? "toShaft" : "toShop";
+    if (state.scene === "shop")
+      return state.belt || state.installed ? "toStreet" : "belt";
+    return state.installed ? "gate" : state.belt ? "fit" : "toStreet";
   }
   function goal() {
-    if (state.ending) return "已在三号风井过夜";
-    if (state.aligned) return "进入风井的避难隔间";
-    if (state.installed) return "对准引风机的风闸刻线";
-    if (state.bag.includes("belt")) return "将传动皮带装入三号风井";
-    if (state.taken.includes("belt")) {
-      const location = Object.keys(scenes).find((id) =>
-        state.stash[id].includes("belt"),
-      );
-      if (location) return "取回" + scenes[location].stash + "的皮带";
+    if (state.ending) return "已逃进防灰闸";
+    if (state.scene === "shop")
+      return state.belt || state.installed
+        ? "带皮带离开修配间"
+        : "走到车床前，拆下传动皮带";
+    if (state.scene === "shaft") {
+      if (state.installed)
+        return state.gateOpen ? "冲进右侧防灰闸" : "守住退路，等绞盘升闸";
+      return state.belt ? "到引风轮前接合绞盘" : "回环线，去修配间找皮带";
     }
-    return "在灰暴前找到避难处";
+    return state.belt || state.installed
+      ? "从冷却塔脚下进三号风井"
+      : "穿过街面，去右侧修配间找皮带";
   }
-  function render() {
-    const scene = scenes[state.scene];
-    el("scene-name").textContent = scene.name;
-    el("scene-en").textContent = scene.en;
-    el("goal").textContent = goal();
-    el("time").textContent = clock(state.minutes);
-    el("condition").textContent = state.ending
-      ? "安睡"
-      : "气息 " + state.breath + (state.wrap ? " · 蒙面" : "");
-    if (el("bag-count"))
-      el("bag-count").textContent = state.bag.length + "/" + CAPACITY;
-    el("bag-open").setAttribute(
-      "aria-label",
-      "背包，已用 " + state.bag.length + " 格，共 3 格",
-    );
-    document.documentElement.classList.toggle(
-      "reduced-motion",
-      settings.reduced,
-    );
-    document.documentElement.classList.toggle("markers-off", !settings.markers);
-    el("spots").classList.toggle("markers-off", !settings.markers);
-    const controls = [
-      ["markers", settings.markers, "线索标记"],
-      ["sound", settings.sound, "环境声音"],
-      ["motion", settings.reduced, "减少动态"],
-    ];
-    for (const [id, active, label] of controls) {
-      el(id).setAttribute("aria-pressed", String(active));
-      el(id).setAttribute("aria-label", label + (active ? "已开启" : "已关闭"));
-      el(id).classList.toggle("active", active);
-    }
-    if (previousScene !== state.scene) {
-      previousScene = state.scene;
-      el("spots").replaceChildren();
-      Object.entries(scene.spots).forEach(([key, label], index) => {
-        const point = window.ScenePoints[state.scene][key];
-        const node = document.createElement("button");
-        node.type = "button";
-        node.className = "spot";
-        node.dataset.spot = key;
-        node.style.left = (point[0] / 576) * 100 + "%";
-        node.style.top = (point[1] / 324) * 100 + "%";
-        node.title = label + "（" + (index + 1) + "）";
-        node.setAttribute("aria-label", label);
-        node.append(document.createElement("i"));
-        const caption = document.createElement("span");
-        caption.textContent = label;
-        node.append(caption);
-        node.addEventListener("click", () => inspect(key));
-        el("spots").append(node);
+  function environment() {
+    const sc = state.scene;
+    return {
+      scene: sc,
+      player,
+      patrol: room().patrol,
+      wind: wind(),
+      noise:
+        noiseTime > 0
+          ? 0.98
+          : player.running
+            ? 0.85
+            : player.pose === "walk"
+              ? 0.22
+              : 0.01,
+      scaleAt: (y) => Terrain.scale(sc, y),
+      blockSight: (x, y, X, Y) => Terrain.blockSight(sc, x, y, X, Y),
+      move: (x, y, dx, dy) => Terrain.move(sc, x, y, dx, dy, true),
+      steer: (x, y, X, Y) => Terrain.steer(sc, x, y, X, Y),
+      hit,
+      cue,
+    };
+  }
+  function burst(x, y, n = 6, power = 1, tone = "dust") {
+    for (let i = 0; i < n; i++) {
+      const side = (Math.random() - 0.5) * 2,
+        life = 0.28 + Math.random() * 0.37;
+      particles.push({
+        x,
+        y: y - Math.random() * 3,
+        vx: side * (9 + Math.random() * 17) * power,
+        vy: -Math.random() * 16 * power,
+        ttl: life,
+        life,
+        tone,
       });
     }
-    renderWind();
+    if (particles.length > 70) particles.splice(0, particles.length - 70);
   }
-  function save() {
-    write(SAVE, state);
-    render();
-  }
-  function view(kicker, title) {
-    el("d-kicker").textContent = kicker;
-    el("d-title").textContent = title;
-    const body = el("d-body");
-    const focused = document.activeElement;
-    const priorLabel =
-      body.contains(focused) && focused.matches("button")
-        ? focused.textContent
-        : "";
-    const revision = ++dialogRevision;
-    body.replaceChildren();
-    const dialog = el("dialog");
-    if (!dialog.open) dialog.showModal();
-    body.scrollTop = 0;
-    queueMicrotask(() => {
-      if (!dialog.open || revision !== dialogRevision) return;
-      const choices = Array.from(body.querySelectorAll("button:enabled"));
-      const target =
-        choices.find((button) => button.textContent === priorLabel) ||
-        body.querySelector("input, .game-primary:enabled") ||
-        choices[0] ||
-        el("close");
-      target.focus({ preventScroll: true });
-    });
-    return body;
-  }
-  function paragraph(parent, text, className = "game-copy") {
-    const p = document.createElement("p");
-    p.className = className;
-    p.textContent = text;
-    parent.append(p);
-    return p;
-  }
-  function group(parent) {
-    const div = document.createElement("div");
-    div.className = "game-actions";
-    parent.append(div);
-    return div;
-  }
-  function choice(parent, label, onClick, primary = false, disabled = false) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = label;
-    btn.className = primary ? "game-choice game-primary" : "game-choice";
-    btn.disabled = disabled;
-    btn.addEventListener("click", () => onClick());
-    parent.append(btn);
-    return btn;
-  }
-  function itemIcon(id) {
-    const src = window.ItemIcons?.[id];
-    if (!src) return null;
-    const image = document.createElement("img");
-    image.src = window.EmbeddedArt?.[src] || src;
-    image.alt = "";
-    image.className = "game-item-icon";
-    image.width = 48;
-    image.height = 36;
-    return image;
-  }
-  function section(body, text, item) {
-    const heading = document.createElement("h3");
-    heading.className = "game-section";
-    const icon = item && itemIcon(item);
-    if (icon) heading.append(icon);
-    heading.append(document.createTextNode(text));
-    body.append(heading);
-  }
-  function close(focusId) {
-    nextFocus = focusId;
-    if (el("dialog").open) el("dialog").close();
-  }
-  function feedback(body, text) {
-    if (!text) return;
-    const status = paragraph(body, text, "game-meta game-feedback");
-    status.setAttribute("role", "status");
-  }
-  function storm() {
-    const oldDay = state.day;
-    record("灰暴封住了街口。退进修配间，在半埋的油布下熬过一夜。");
-    state.day++;
-    state.minutes = START;
-    state.scene = "shop";
-    state.breath = 75;
-    state.wrap = 0;
-    record("焦灰落定，重新寻找能呼吸的住处。");
-    save();
-    cue("storm");
-    const body = view("灰暴记录 / 第 " + oldDay + " 天", "风把街埋了");
-    paragraph(
-      body,
-      "警笛响到第三声，焦灰就盖住了鞋尖。你在修配间的油布下捱过一夜。第二天下午，街上终于又能走人。",
-    );
-    paragraph(body, "气息恢复至 75 · 随身物资与各处存放物保留", "game-meta");
-    choice(group(body), "掀开油布", () => close("lathe"), true);
-  }
-  function collapse() {
-    const scene = state.scene;
-    const lost = state.bag.pop();
-    if (lost) state.stash[scene].push(lost);
-    state.scene = "shop";
-    state.minutes += 8;
-    state.breath = 62;
-    state.wrap = 0;
-    const line = lost
-      ? items[lost].name + "落在" + scenes[scene].stash + "，可以取回。"
-      : "手边的扳手还带着一点热。";
-    record("气息耗尽，在修配间缓过来。" + line);
-    if (state.minutes >= STORM) return storm();
-    save();
-    cue("rest");
-    const body = view("紧急休整 / 车轴修配间", "喘一口气");
-    paragraph(
-      body,
-      "一阵呛咳逼得你弯下腰。顺着白漆箭头摸回修配间，你在门后坐到呼吸平稳。",
-    );
-    paragraph(body, line, "game-meta");
-    choice(group(body), "扶墙站起来", () => close("locker"), true);
-  }
-  function spend(minutes) {
-    state.minutes += minutes;
-    if (state.minutes >= STORM && !state.ending) {
-      storm();
-      return false;
-    }
-    if (state.breath <= 0) {
-      collapse();
-      return false;
-    }
-    save();
-    return true;
-  }
-  function retrieve(id, token, refresh) {
-    if (state.taken.includes(token)) return refresh();
-    if (state.bag.length >= CAPACITY)
-      return refresh("背包已满。可在背包里把一件物资留在此处。");
-    state.bag.push(id);
-    state.taken.push(token);
-    record("从" + scenes[state.scene].name + "取走" + items[id].name + "。", 2);
-    cue(id === "wrap" ? "cloth" : "pickup-" + id);
-    if (spend(2)) refresh("已收好" + items[id].name + "。");
-  }
-  function loot(body, id, token, refresh) {
-    if (!state.taken.includes(token)) {
-      const row = group(body);
-      row.classList.add("game-loot");
-      const icon = itemIcon(id);
-      if (icon) row.append(icon);
-      choice(
-        row,
-        "收下" + items[id].name,
-        () => retrieve(id, token, refresh),
-        true,
-      );
-      return true;
-    }
-    return false;
-  }
-  function tram(message) {
-    const body = view("环线遗物 / 车厢", "废线电车");
-    paragraph(body, "风从碎窗里穿过。木座背后，检修员用粉笔圈了两个字：防尘。");
-    if (!state.taken.includes("wrap"))
-      paragraph(body, "衣钩上挂着棉纱布，抖掉外层煤粉，还能用。", "game-meta");
-    loot(body, "wrap", "wrap", tram);
-    if (!state.taken.includes("tin"))
-      paragraph(
-        body,
-        "座位下的带盖铁罐洗得很净，罐身敲着一个“水”字。",
-        "game-meta",
-      );
-    loot(body, "tin", "tin", tram);
-    if (state.taken.includes("wrap") && state.taken.includes("tin"))
-      paragraph(body, "衣钩空着，座板下只剩几道锈印。", "game-meta");
-    feedback(body, message);
-    choice(group(body), "查看背包", bag);
-  }
-  function lathe(message) {
-    const body = view("修配间 / 传动设备", "停转的车床");
-    paragraph(
-      body,
-      state.taken.includes("belt")
-        ? "皮带轮已经空了。机床旁的墙上写着：三号井，同规件。"
-        : "机床的轮毂积了厚灰。轮下压着一根备用传动皮带，吊牌上写着“三号井通用”。",
-    );
-    loot(body, "belt", "belt", lathe);
-    feedback(body, message);
-    choice(group(body), "查看背包", bag);
-  }
-  function locker(message) {
-    const body = view("修配间 / 工人铁柜", "铁柜背后");
-    paragraph(
-      body,
-      "柜门内侧贴着交班表。穿墙的细管每隔两秒滴下一滴清水，底下正好能放一只罐。",
-    );
-    if (!state.taken.includes("shop-water"))
-      paragraph(body, "最下层还留着一罐封好的净水。", "game-meta");
-    loot(body, "water", "shop-water", locker);
-    const controls = group(body);
-    if (state.bag.includes("tin"))
-      choice(controls, "用铁罐接水 · 4 分钟", () => {
-        const index = state.bag.indexOf("tin");
-        if (index < 0) return locker();
-        state.bag[index] = "water";
-        record("用铁罐从滴水管接满净水。", 4);
-        cue("water");
-        if (spend(4)) locker("铁罐已经盛满净水。");
-      });
-    choice(
-      controls,
-      "靠墙歇息 · 7 分钟",
-      () => {
-        state.breath = Math.min(100, state.breath + 24);
-        record("在修配间歇了片刻。", 7);
-        if (spend(7)) locker("气息恢复至 " + state.breath + "。");
-      },
-      false,
-      state.breath === 100,
-    );
-    choice(controls, "查看背包", bag);
-    feedback(body, message);
-  }
-
-  function crossingCost(force, detour) {
-    const dust = Math.round(8 + force * 24);
-    return Math.max(
-      2,
-      Math.round(dust * (detour ? 0.53 : 1) * (state.wrap ? 0.48 : 1)),
-    );
-  }
-  function crossingLine(force) {
-    return (
-      windName(force) +
-      " · 直穿消耗 " +
-      crossingCost(force, false) +
-      " 气息，贴墙消耗 " +
-      crossingCost(force, true) +
-      " 气息。"
-    );
-  }
-  function travel(destination, detour) {
-    const force = wind();
-    const cost = crossingCost(force, detour);
-    state.breath = Math.max(0, state.breath - cost);
-    if (state.wrap) state.wrap--;
-    state.scene = destination;
-    record(
-      (detour ? "沿砖墙绕行至" : "穿过露天路段抵达") +
-        scenes[destination].name +
-        "，气息 −" +
-        cost +
-        "。",
-      detour ? 9 : 5,
-    );
-    cue("travel");
-    if (spend(detour ? 9 : 5)) {
-      close(
-        destination === "street"
-          ? "tram"
-          : destination === "shop"
-            ? "lathe"
-            : "fan",
-      );
-      toast("抵达" + scenes[destination].name + " · 气息 −" + cost);
-    }
-  }
-  function road(destination) {
-    const body = view(
-      "露天路段 / 灰暴预计 18:00",
-      "前往" + scenes[destination].name,
-    );
-    const desc =
-      destination === "shaft"
-        ? "井台上的风袋扯得笔直。两条锈轨通向对面的风机房。"
-        : destination === "shop"
-          ? "修配间半扇卷门卡在腰高。沿道轨直穿更快，贴砖墙走能少吸些灰。"
-          : "屋檐在街角断开，前面是灰尘无遮无挡的环线。";
-    paragraph(body, desc);
-    const estimate = paragraph(body, crossingLine(wind()), "game-meta");
-    estimate.id = "cross-estimate";
-    const controls = group(body);
-    choice(
-      controls,
-      "穿过露天路段 · 5 分钟",
-      () => travel(destination, false),
-      true,
-    );
-    choice(controls, "沿砖墙绕行 · 9 分钟", () => travel(destination, true));
-    choice(controls, "等一阵风 · 2 分钟", () => {
-      state.windShift += 7;
-      if (spend(2)) road(destination);
-    });
-  }
-  function fan(message) {
-    const body = view("三号风井 / 引风机", "引风机");
-    if (!state.installed) {
-      paragraph(
-        body,
-        "从井底吹来的风轻得像叹气。电机还转，两只皮带轮之间却是空的。铭牌上刻着“车轴修配间监制”。",
-      );
-      if (state.bag.includes("belt"))
-        choice(
-          group(body),
-          "装上传动皮带 · 5 分钟",
-          () => {
-            const index = state.bag.indexOf("belt");
-            if (index < 0) return fan();
-            state.bag.splice(index, 1);
-            state.installed = true;
-            record("把传动皮带套上三号井的引风轮。", 5);
-            cue("install");
-            if (spend(5)) fan("风轮开始转动。");
-          },
-          true,
-        );
-      else paragraph(body, "缺少传动皮带", "game-meta");
+  function hit() {
+    if (mode !== "play" || player.dodging || player.grace > 0 || player.hidden)
+      return;
+    player.hp--;
+    player.grace = 2.25;
+    action = null;
+    cue("hit");
+    burst(player.x, player.y - 5, 10, 1.5);
+    if (player.hp === 0) {
+      mode = "caught";
+      caughtDelay = 0.66;
+      pose("fall");
+      disarmInput();
+      toast("巡灰犬封住了退路", 1.1);
     } else {
-      paragraph(
-        body,
-        "传动轮托起一股风。手柄边的铭牌写着：“开度 55–70%，净风送入隔间。”",
-      );
-      const line = document.createElement("div");
-      line.className = "game-range";
-      const label = document.createElement("label");
-      label.htmlFor = "louver";
-      label.textContent = "风闸开度";
-      const output = document.createElement("output");
-      output.htmlFor = "louver";
-      const range = document.createElement("input");
-      range.id = "louver";
-      range.type = "range";
-      range.min = "0";
-      range.max = "100";
-      range.step = "1";
-      range.value = String(Math.round(state.louver * 100));
-      output.textContent = range.value + "%";
-      range.setAttribute("aria-valuetext", range.value + "%");
-      range.addEventListener("input", () => {
-        state.louver = Number(range.value) / 100;
-        state.aligned = false;
-        range.setAttribute("aria-valuetext", range.value + "%");
-        output.textContent = range.value + "%";
-        save();
-      });
-      line.append(label, output, range);
-      body.append(line);
-      choice(
-        group(body),
-        "锁紧风闸",
-        () => {
-          if (state.louver < 0.55 || state.louver > 0.7)
-            return fan("风叶擦着格栅。把手柄移到 55–70% 的刻线间。");
-          if (!state.aligned) {
-            state.aligned = true;
-            record("锁紧风闸。滤灰帘内侧吹进了净风。", 2);
-            cue("metal");
-            if (!spend(2)) return;
-          }
-          fan("风闸已锁紧。可以进入避难隔间。");
-        },
-        true,
-      );
-      if (state.aligned) choice(group(body), "查看避难隔间", shelter);
+      player.stamina = Math.max(48, player.stamina);
+      toast("被撞伤了！向侧面闪避，找掩体蹲下", 2.1);
     }
-    feedback(body, message);
+    updateHUD();
   }
-  function finishNight() {
-    if (!state.aligned || !state.installed) return shelter();
-    state.ending = true;
-    state.shelteredOnce = true;
-    record("在灰暴抵达前闩好隔间门。风机彻夜送风。");
-    state.minutes = 21 * 60 + 8;
-    state.breath = 100;
-    save();
-    cue("ending");
-    night();
+  function dodge(input) {
+    if (dodgeCooldown > 0 || player.stamina < 24 || mode !== "play") return;
+    const moving = Math.hypot(input.x, input.y) > 0.12;
+    dodgeX = moving ? input.x : player.aimX;
+    dodgeY = moving ? input.y : player.aimY;
+    const length = Math.hypot(dodgeX, dodgeY) || 1;
+    dodgeX /= length;
+    dodgeY /= length;
+    if (Math.abs(dodgeX) > 0.15) player.face = Math.sign(dodgeX);
+    dodgeLeft = 0.39;
+    dodgeCooldown = 0.78;
+    player.dodging = true;
+    action = null;
+    player.hidden = false;
+    player.stamina -= 24;
+    noiseTime = 0.32;
+    pose("dodge");
+    burst(player.x, player.y, 7, 1.4);
+    cue("dodge");
+  }
+  function throwLure() {
+    if (mode !== "play" || lureCooldown > 0 || player.dodging) return;
+    if (state.charges <= 0) {
+      toast(
+        state.taken.includes("wrap")
+          ? "响片用尽。用掩体隔开探灯"
+          : "响片用完了，电车工具袋里还有",
+      );
+      return;
+    }
+    const sc = state.scene,
+      scale = Terrain.scale(sc, player.y);
+    // The metal falls along the direction of the last deliberate movement.
+    // Sweep the arc in short steps so the target always lands on reachable floor.
+    let point = { x: player.x, y: player.y };
+    for (let i = 0; i < 24; i++)
+      point = Terrain.move(
+        sc,
+        point.x,
+        point.y,
+        player.aimX * 4.8 * scale,
+        player.aimY * 3.15 * scale,
+      );
+    if (Math.hypot(point.x - player.x, point.y - player.y) < 17) {
+      const alt = player.x < 288 ? 1 : -1;
+      for (let i = 0; i < 18; i++)
+        point = Terrain.move(sc, point.x, point.y, alt * 4 * scale, 0);
+    }
+    lure = {
+      fromX: player.x,
+      fromY: player.y,
+      x: point.x,
+      y: point.y,
+      age: 0,
+      landed: false,
+    };
+    state.charges--;
+    lureCooldown = 1.25;
+    persist();
+    cue("use");
+    action = null;
+    toast("响片已掷出", 0.9);
+  }
+  function startAction() {
+    const p = near();
+    if (!p || player.dodging || action) return;
+    if (p.id === "belt" && (state.belt || state.installed)) {
+      toast("皮带已经拆下，出口在左手边");
+      return;
+    }
+    if (p.id === "fit" && !state.belt && !state.installed) {
+      toast("绞盘缺传动皮带，去街边修配间");
+      return;
+    }
+    if (p.id === "fit" && state.installed) {
+      toast("绞盘正在运转");
+      return;
+    }
+    if (p.id === "gate" && !state.gateOpen) {
+      toast(state.installed ? "门还没升够高" : "门被绞盘锁住了，先接合引风轮");
+      return;
+    }
+    if (p.id === "water" && player.hp === 2 && player.stamina >= 95) {
+      toast("还能撑住，把这壶水留着");
+      return;
+    }
+    if (p.id === "wrap" && state.charges >= 3) {
+      toast("响片袋已满");
+      return;
+    }
+    player.hidden = false;
+    action = { point: p, age: 0, total: durations[p.id] };
+    pose("use");
+    if (!destinations[p.id]) cue("use");
+  }
+  function finishAction(p) {
+    action = null;
+    if (destinations[p.id]) {
+      enter(destinations[p.id]);
+      return;
+    }
+    if (p.id === "wrap") {
+      state.charges = 3;
+      if (!state.taken.includes("wrap")) state.taken.push("wrap");
+      cue("pickup");
+      toast("收好三枚响片。朝想引开的方向掷出");
+      persist();
+      return;
+    }
+    if (p.id === "water") {
+      state.taken.push("shop-water");
+      player.hp = 2;
+      player.stamina = 100;
+      exhausted = false;
+      cue("pickup");
+      toast("洗掉眼前的血和灰。呼吸稳下来了", 1.8);
+    }
+    if (p.id === "belt") {
+      state.taken.push("belt");
+      state.belt = true;
+      state.charges = Math.min(3, state.charges + 1);
+      noiseTime = 1.5;
+      cue("pickup");
+      if (!hunter && !incoming)
+        incoming = { left: 3.7, point: room().entries.street };
+      if (hunter) Hunt.lure(hunter, player.x, player.y);
+      toast("固定销砸在水泥地上。门外响起爪声", 2.3);
+    }
+    if (p.id === "fit") {
+      state.installed = true;
+      state.belt = false;
+      gateTimer = 5.0;
+      noiseTime = 2;
+      cue("gate");
+      if (!hunter && !incoming)
+        incoming = { left: 1.8, point: room().entries.street };
+      if (hunter) Hunt.lure(hunter, player.x, player.y);
+      toast("绞盘咬合。守到右侧闸门升起", 2.0);
+    }
+    if (p.id === "gate") {
+      state.ending = true;
+      mode = "escaping";
+      escapeAge = 0;
+      escapeFrom = [player.x, player.y];
+      incoming = null;
+      player.hidden = false;
+      Soundscape.intensity(0);
+      disarmInput();
+      pose("run");
+      if (hunter) {
+        hunter.mode = "search";
+        hunter.pose = "search";
+        hunter.modeTime = 0;
+      }
+    }
+    persist();
+    updateHUD();
+  }
+  function setNearCover() {
+    nearCover = Terrain.coverAt(state.scene, player.x, player.y);
+    const before = player.hidden;
+    player.hidden = Boolean(
+      nearCover &&
+        player.crouch &&
+        !player.dodging &&
+        !action &&
+        !player.running &&
+        (!hunter ||
+          Terrain.blockSight(
+            state.scene,
+            hunter.x,
+            hunter.y,
+            player.x,
+            player.y,
+          )),
+    );
+    if (player.hidden && !before) {
+      cue("hide");
+      if (!notifiedCover) {
+        toast("压低身子，等探灯扫过去", 1.6);
+        notifiedCover = true;
+      }
+    }
+  }
+  function movePlayer(dt, input) {
+    if (Controls.take("dodge")) dodge(input);
+    if (Controls.take("lure")) throwLure();
+    if (Controls.take("interact")) startAction();
+    const moving = Math.hypot(input.x, input.y) > 0.1;
+    if (action) {
+      action.age += dt;
+      player.running = false;
+      player.hidden = false;
+      pose("use");
+      if (action.age >= action.total) finishAction(action.point);
+      return;
+    }
+    const scale = Terrain.scale(state.scene, player.y);
+    let vx, vy;
+    player.crouch = Boolean(input.crouch);
+    if (dodgeLeft > 0) {
+      pose("dodge");
+      const speed = 125 + 126 * Math.sin((Math.PI * dodgeLeft) / 0.39);
+      vx = dodgeX * speed;
+      vy = dodgeY * speed * 0.67;
+      dodgeLeft = Math.max(0, dodgeLeft - dt);
+      player.running = false;
+    } else {
+      player.dodging = false;
+      if (moving) {
+        player.aimX = input.x;
+        player.aimY = input.y;
+        if (Math.abs(input.x) > 0.12) player.face = Math.sign(input.x);
+      }
+      if (player.stamina <= 4) exhausted = true;
+      if (player.stamina >= 23) exhausted = false;
+      player.running = Boolean(
+        moving && input.run && !player.crouch && !exhausted,
+      );
+      let speed = player.crouch ? 29 : player.running ? 78 : 49;
+      vx = input.x * speed;
+      vy = input.y * speed * 0.64;
+      pose(
+        player.crouch
+          ? "crouch"
+          : moving
+            ? player.running
+              ? "run"
+              : "walk"
+            : "idle",
+      );
+      player.stamina = clamp(
+        player.stamina +
+          dt * (player.running ? -11.5 : player.crouch ? 22 : 16),
+        0,
+        100,
+      );
+    }
+    const next = Terrain.move(
+      state.scene,
+      player.x,
+      player.y,
+      vx * dt * scale,
+      vy * dt * scale,
+    );
+    const displacement = Math.hypot(next.x - player.x, next.y - player.y);
+    player.x = next.x;
+    player.y = next.y;
+    if (player.pose === "crouch" && !moving) player.poseClock = 0;
+    if (
+      displacement > 0.01 &&
+      elapsed - lastPlayerStep >
+        (player.running ? 0.27 : player.crouch ? 0.53 : 0.4)
+    ) {
+      lastPlayerStep = elapsed;
+      if (!player.crouch) {
+        cue("step");
+        burst(
+          player.x,
+          player.y,
+          player.running ? 4 : 2,
+          player.running ? 1 : 0.72,
+        );
+      }
+    }
+    setNearCover();
+  }
+  function tickEffects(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.ttl -= dt;
+      if (p.ttl <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 33 * dt;
+    }
+    if (lure) {
+      lure.age += dt;
+      if (!lure.landed && lure.age >= 0.42) {
+        lure.landed = true;
+        cue("lure", lure.x);
+        burst(lure.x, lure.y, 6);
+        if (hunter) Hunt.lure(hunter, lure.x, lure.y);
+      }
+      if (lure.age > 3.0) lure = null;
+    }
+  }
+  function updateHunter(dt) {
+    if (incoming) {
+      incoming.left -= dt;
+      if (incoming.left <= 0) {
+        const [x, y] = incoming.point;
+        const face = player.x >= x ? 1 : -1;
+        spawnHunter([x, y, face], true);
+        incoming = null;
+        cue("hound-step", x);
+      }
+    }
+    if (!hunter) return;
+    Hunt.tick(hunter, dt, environment());
+    if (knownMode !== hunter.mode) {
+      if (hunter.mode === "chase") recentThreat = true;
+      if (hunter.mode === "patrol" && recentThreat) {
+        recentThreat = false;
+        state.escapes++;
+        toast("爪声远了。巡灰犬跟丢了你", 1.6);
+      }
+      knownMode = hunter.mode;
+    }
+    if (
+      ["walk", "run", "lunge"].includes(hunter.pose) &&
+      elapsed - lastHoundStep > (hunter.pose === "run" ? 0.3 : 0.62)
+    ) {
+      lastHoundStep = elapsed;
+      if (Math.abs(hunter.x - player.x) < 220) cue("hound-step", hunter.x);
+    }
+  }
+  function danger() {
+    if (mode === "caught") return ["失去行动能力", "danger"];
+    if (state.ending) return ["隔离闸内 · 安全", "safe"];
+    if (hunter?.mode === "warn") return ["蓄力扑击 · 横向闪避", "danger"];
+    if (hunter?.mode === "pounce") return ["扑击！", "danger"];
+    if (player.hidden) return ["藏身中", "hidden"];
+    if (hunter?.mode === "chase") return ["已被锁定", "danger"];
+    if (hunter?.mode === "recovery") return ["灰犬失衡 · 拉开距离", "warn"];
+    if (hunter?.mode === "suspicion") return ["探灯正在辨认", "warn"];
+    if (hunter?.mode === "search") return ["灰犬搜寻中", "warn"];
+    if (incoming) return ["入口传来爪声", "warn"];
+    return [hunter ? "巡灰犬巡逻中" : "暂时脱离视线", "quiet"];
+  }
+  function prompt() {
+    if (mode === "caught") return "脚边的灰尘慢慢落下";
+    if (state.ending) return "隔离闸已经落锁";
+    if (action)
+      return (
+        titles[action.point.id] +
+        "　" +
+        Math.min(100, Math.round((action.age / action.total) * 100)) +
+        "%"
+      );
+    if (state.installed && !state.gateOpen && state.scene === "shaft")
+      return "闸门升起　" + Math.max(1, Math.ceil(gateTimer)) + " 秒";
+    const p = near();
+    if (
+      p &&
+      !(p.id === "belt" && (state.belt || state.installed)) &&
+      !(p.id === "fit" && state.installed)
+    )
+      return "互动 · " + titles[p.id];
+    if (player.hidden) return "保持潜行可藏住身形";
+    if (nearCover)
+      return player.crouch ? "绕到掩体背面，挡住探灯" : "潜行 · 借掩体藏身";
+    if (elapsed - spawnTime < 4) return "移动接近物件，留意灰犬的灯光";
+    return player.crouch ? "正在潜行" : "奔跑会惊动巡灰犬";
+  }
+  function text(id, string) {
+    const e = get(id);
+    if (e && e.textContent !== string) e.textContent = string;
+  }
+  function updateHUD() {
+    text("scene-name", names[state.scene]);
+    text("goal", goal());
+    text("prompt", prompt());
+    if (get("scene-en")) text("scene-en", english[state.scene]);
+    const [d, k] = danger();
+    text("threat", d);
+    get("threat").dataset.level = k;
+    document.documentElement.dataset.danger = k;
+    get("stamina").style.width = Math.round(player.stamina) + "%";
+    get("stamina").setAttribute("aria-valuenow", Math.round(player.stamina));
+    text("hp", player.hp === 2 ? "● ●" : player.hp === 1 ? "● ○" : "○ ○");
+    get("hp").setAttribute("aria-label", "生命 " + player.hp + " / 2");
+    text(
+      "gear",
+      "响片 " +
+        state.charges +
+        " / 3" +
+        (state.belt ? "　· 传动皮带" : state.installed ? "　· 绞盘已接合" : ""),
+    );
+    get("sound").setAttribute("aria-pressed", String(Boolean(prefs.sound)));
+    get("sound").setAttribute(
+      "aria-label",
+      prefs.sound ? "关闭声音" : "开启声音",
+    );
+    const toastEl = get("toast");
+    if (performance.now() > toastUntil)
+      toastEl.classList.remove("show", "visible");
+  }
+  function dialog(title, message, choices) {
+    text("d-title", title);
+    text("d-body", message);
+    const group = get("d-actions");
+    group.replaceChildren();
+    choices.forEach(([label, callback]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", callback);
+      group.append(button);
+    });
+    const el = get("dialog");
+    if (!el.open) el.showModal();
+    group.firstChild?.focus({ preventScroll: true });
+  }
+  function closeDialog() {
+    if (get("dialog").open) get("dialog").close();
+    disarmInput();
   }
   function resume() {
-    state.day++;
-    state.minutes = START;
-    state.ending = false;
-    state.wrap = 0;
-    state.scene = "shaft";
-    record("风暴过境，打开隔间的门。");
-    save();
-    close("street");
-    toast("灰暴已过 · 可以继续探索");
+    closeDialog();
+    mode = "play";
+    updateHUD();
   }
-  function night() {
-    const body = view("避难记录 / 第 " + state.day + " 夜", "风机响了一夜");
-    paragraph(
-      body,
-      "门闩落下时，第一把焦灰敲在铁皮上。隔间里，挂在出风口的旧工服轻轻鼓起。你把脸贴近那股风，睡着了。",
+  function confirmReset() {
+    dialog("重新出发？", "将从砖厂环线重新开始这次逃亡。", [
+      [
+        "保留进度",
+        state.ending ? endDialog : mode === "caught" ? lostDialog : pause,
+      ],
+      ["从环线出发", () => restart(true)],
+    ]);
+  }
+  function restart(fresh) {
+    if (fresh) {
+      Object.assign(state, initial());
+      notifiedCover = false;
+      elapsed = 0;
+      gateTimer = 0;
+      escapeAge = 0;
+    }
+    player.hp = 2;
+    player.stamina = 100;
+    mode = "play";
+    closeDialog();
+    loadRoom(false, true);
+    player.grace = 2.5;
+    if (!fresh && state.charges === 0) state.charges = 1;
+    persist();
+    toast(fresh ? "天还没黑，先去右侧修配间" : "站稳了，换条路绕过去", 1.8);
+  }
+  function pause() {
+    if (
+      mode === "loading" ||
+      mode === "caught" ||
+      mode === "won" ||
+      mode === "escaping"
+    )
+      return;
+    mode = "pause";
+    disarmInput();
+    dialog(
+      "喘口气",
+      "方向键或 WASD 移动，Shift 奔跑，C 潜行。靠住掩体蹲下能避开探灯。灰犬压低前腿时，按空格横向闪避。Q 向面朝方向投掷响片，E 操作身边的设备。",
+      [
+        ["继续行动", resume],
+        [
+          prefs.reduced ? "环境动态 · 静止" : "环境动态 · 开启",
+          () => {
+            prefs.reduced = !prefs.reduced;
+            write(settingsKey, prefs);
+            pause();
+          },
+        ],
+        ["重新出发", confirmReset],
+      ],
     );
-    paragraph(body, "已找到可呼吸的住处 · 夜宿记录已保存", "game-meta");
-    const controls = group(body);
-    choice(controls, "守着风机", () => close("shelter"), true);
-    choice(controls, "次日继续探索", resume);
   }
-  function shelter() {
-    if (state.ending) return night();
-    const body = view("三号风井 / 避难隔间", "避难隔间");
-    if (state.aligned && state.installed) {
-      paragraph(
-        body,
-        "出风口吹得灯绳轻轻打晃。一张窄铺靠在干净的内墙边，铁门能够从里面闩上。",
-      );
-      choice(group(body), "进入隔间过夜", finishNight, true);
-    } else {
-      paragraph(
-        body,
-        "门缝里渗着细灰。门后的滤灰帘垂着，得先让引风机把干净的风送进来。",
-      );
-      choice(group(body), "检查引风机", () => fan(), true);
-    }
-  }
-
-  function handleItem(id) {
-    const index = state.bag.indexOf(id);
-    if (index < 0) return bag();
-    if (id === "water") {
-      if (state.breath === 100) return bag("气息充足，可以留给下一段路。");
-      state.bag[index] = "tin";
-      state.breath = Math.min(100, state.breath + 35);
-      record("喝下净水，留下空铁罐。", 1);
-      cue("drink");
-      if (spend(1)) bag("气息恢复至 " + state.breath + "，空罐已收好。");
-    } else if (id === "wrap") {
-      state.bag.splice(index, 1);
-      state.wrap = 2;
-      record("把棉纱布扎紧，能护住两段路。", 1);
-      cue("cloth");
-      if (spend(1)) bag("已蒙住口鼻 · 有效路程 2 段");
-    }
-  }
-  function moveItem(id, toStash) {
-    const stash = state.stash[state.scene];
-    const from = toStash ? state.bag : stash;
-    const to = toStash ? stash : state.bag;
-    const index = from.indexOf(id);
-    if (index < 0 || (!toStash && to.length >= CAPACITY))
-      return bag("背包已满。");
-    from.splice(index, 1);
-    to.push(id);
-    save();
-    bag((toStash ? "已存放" : "已取回") + items[id].name + "。");
-  }
-  function bag(message) {
-    const body = view(
-      "随身物资 / " + state.bag.length + " 格已用，共 3 格",
-      "背包",
+  function endDialog() {
+    mode = "won";
+    disarmInput();
+    dialog(
+      "甩掉它了",
+      "铁闸撞上地坎。那四只爪还在另一边转圈，你听见了自己的呼吸。",
+      [
+        [
+          "看一眼风井",
+          () => {
+            closeDialog();
+            mode = "aftermath";
+            updateHUD();
+          },
+        ],
+        ["再走一次", () => restart(true)],
+      ],
     );
-    paragraph(
-      body,
-      "气息 " +
-        state.breath +
-        " / 100" +
-        (state.wrap ? " · 蒙面防护剩余 " + state.wrap + " 段路" : ""),
-      "game-meta",
+  }
+  function lostDialog() {
+    dialog(
+      "被巡灰犬截住",
+      "探灯扫到脚下时向侧面闪避。绕到掩体背面压低身子，也能让它失去目标。",
+      [
+        ["从最近落脚点重试", () => restart(false)],
+        ["从头开始", confirmReset],
+      ],
     );
-    feedback(body, message);
-    if (!state.bag.length)
-      paragraph(body, "背包是空的。沿途拾取的物资可以装在这里。");
-    for (const id of new Set(state.bag)) {
-      const count = state.bag.filter((item) => item === id).length;
-      section(body, items[id].name + (count > 1 ? " ×" + count : ""), id);
-      paragraph(body, items[id].detail, "game-meta");
-      const row = group(body);
-      if (id === "water" || id === "wrap")
-        choice(
-          row,
-          id === "water" ? "饮用净水" : "蒙住口鼻",
-          () => handleItem(id),
-          true,
-          state.ending || (id === "water" && state.breath === 100),
-        );
-      choice(row, "就地存放" + items[id].name, () => moveItem(id, true));
+  }
+  function sound() {
+    const newState = !prefs.sound;
+    try {
+      Soundscape.set(newState);
+      prefs.sound = newState;
+    } catch {
+      prefs.sound = false;
     }
-    section(body, "此处存放 · " + scenes[state.scene].stash);
-    const stash = state.stash[state.scene];
-    if (!stash.length) paragraph(body, "此处尚未存放物资。", "game-meta");
-    for (const id of new Set(stash))
-      choice(
-        group(body),
-        "取回" +
-          items[id].name +
-          " ×" +
-          stash.filter((item) => item === id).length,
-        () => moveItem(id, false),
-        false,
-        state.bag.length >= CAPACITY,
+    write(settingsKey, prefs);
+    updateHUD();
+  }
+  function step(dt) {
+    if (mode === "loading") return;
+    if (Controls.take("sound")) sound();
+    if (Controls.take("pause")) {
+      if (mode === "pause") resume();
+      else if (mode === "aftermath") endDialog();
+      else if (mode === "won") {
+        closeDialog();
+        mode = "aftermath";
+      } else if (mode === "play") pause();
+    }
+    if (mode === "pause" || mode === "won") return;
+    elapsed += dt;
+    player.poseClock += dt;
+    if (mode === "escaping") {
+      const previousAge = escapeAge;
+      escapeAge += dt;
+      if (previousAge < 1.36 && escapeAge >= 1.36) cue("gate", 448);
+      const t = clamp(escapeAge / 0.76, 0, 1);
+      player.x = escapeFrom[0] + (448 - escapeFrom[0]) * t;
+      player.y = escapeFrom[1] + (217 - escapeFrom[1]) * t;
+      player.face = escapeFrom[0] > 448 ? -1 : 1;
+      pose(t > 0.6 ? "crouch" : "run");
+      if (hunter) {
+        hunter.modeTime += dt;
+        hunter.face = hunter.x < 448 ? 1 : -1;
+      }
+      if (escapeAge >= 1.58) {
+        cue("safe");
+        endDialog();
+      }
+      return;
+    }
+    if (mode === "aftermath") {
+      if (Controls.take("interact")) endDialog();
+      return;
+    }
+    if (mode === "caught") {
+      caughtDelay -= dt;
+      if (caughtDelay <= 0 && !get("dialog").open) lostDialog();
+      return;
+    }
+    player.grace = Math.max(0, player.grace - dt);
+    dodgeCooldown = Math.max(0, dodgeCooldown - dt);
+    lureCooldown = Math.max(0, lureCooldown - dt);
+    noiseTime = Math.max(0, noiseTime - dt);
+    transition = Math.max(0, transition - dt);
+    if (state.installed && !state.gateOpen) {
+      gateTimer -= dt;
+      if (gateTimer <= 0) {
+        state.gateOpen = true;
+        cue("gate");
+        persist();
+        toast("右侧闸门已升起，进去！", 1.9);
+      }
+    }
+    movePlayer(dt, Controls.read());
+    if (mode === "play") {
+      tickEffects(dt);
+      updateHunter(dt);
+    }
+    hz += dt;
+    if (hz >= 0.1) {
+      hz = 0;
+      updateHUD();
+      Soundscape.intensity?.(
+        hunter?.mode === "warn"
+          ? 1
+          : hunter?.mode === "chase"
+            ? 0.86
+            : (hunter?.awareness || 0) * 0.6,
       );
-  }
-  function journal() {
-    const body = view("行踪手记 / 第 " + state.day + " 天", "巡行记录");
-    paragraph(body, goal() + " · 灰暴预计 18:00 抵达", "game-meta");
-    const list = document.createElement("ol");
-    list.className = "game-log";
-    for (const entry of state.log.slice().reverse()) {
-      const li = document.createElement("li");
-      const time = document.createElement("time");
-      time.textContent = "D" + entry.day + " / " + clock(entry.at);
-      li.append(time, document.createTextNode("　" + entry.text));
-      list.append(li);
     }
-    body.append(list);
   }
-  function inspect(key) {
-    if (!Object.hasOwn(scenes[state.scene].spots, key)) return;
-    cue("inspect");
-    if (state.ending) return night();
-    if (validScene(key)) return road(key);
-    const interactions = { tram, lathe, locker, fan, shelter };
-    interactions[key]?.();
-  }
-  function toggle(key) {
-    settings[key] = !settings[key];
-    if (key === "sound") window.Soundscape?.set?.(settings.sound);
-    write(SETTINGS, settings);
-    render();
-    const status =
-      key === "sound"
-        ? "环境声音"
-        : key === "reduced"
-          ? "减少动态"
-          : "线索标记";
-    toast(status + (settings[key] ? "已开启" : "已关闭"));
-  }
-  function start() {
-    window.Game = { state, wind, inspect, reduced: () => settings.reduced };
-    render();
-    const dialog = el("dialog");
-    dialog.setAttribute("aria-labelledby", "d-title");
-    el("toast").setAttribute("role", "status");
-    el("close").addEventListener("click", () => close());
-    dialog.addEventListener("click", (event) => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      if (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      )
-        close();
-    });
-    dialog.addEventListener("close", () => {
-      if (nextFocus)
-        el("spots")
-          .querySelector('[data-spot="' + nextFocus + '"]')
-          ?.focus({ preventScroll: true });
-      nextFocus = undefined;
-    });
-    el("bag-open").addEventListener("click", () => bag());
-    el("journal").addEventListener("click", journal);
-    el("sound").addEventListener("click", () => toggle("sound"));
-    el("motion").addEventListener("click", () => toggle("reduced"));
-    el("markers").addEventListener("click", () => toggle("markers"));
-    document.addEventListener("keydown", (event) => {
-      if (
-        event.repeat ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        dialog.open ||
-        event.target.closest('input,textarea,select,[contenteditable="true"]')
-      )
-        return;
-      const key = event.key.toLowerCase();
-      const shortcuts = {
-        b: () => bag(),
-        j: journal,
-        h: () => toggle("markers"),
-        m: () => toggle("sound"),
-      };
-      const spot = /^[1-3]$/.test(key)
-        ? Object.keys(scenes[state.scene].spots)[Number(key) - 1]
-        : undefined;
-      if (shortcuts[key] || spot) {
-        event.preventDefault();
-        if (spot) inspect(spot);
-        else shortcuts[key]();
+  function begin() {
+    if (mode !== "loading") return;
+    mode = "play";
+    loadRoom(false, true);
+    if (state.ending) {
+      escapeAge = 2;
+      player.x = 448;
+      player.y = 219;
+      endDialog();
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && mode === "play") {
+        pause();
       }
     });
-    if (settings.sound) {
-      const wake = (event) => {
-        document.removeEventListener("pointerdown", wake);
-        document.removeEventListener("keydown", wake);
-        if (
-          settings.sound &&
-          !event.target.closest("#sound") &&
-          event.key?.toLowerCase() !== "m"
-        )
-          window.Soundscape?.set?.(true);
+    if (prefs.sound) {
+      const activate = (e) => {
+        if (prefs.sound && !e.target.closest?.("#sound")) Soundscape.set(true);
       };
-      document.addEventListener("pointerdown", wake);
-      document.addEventListener("keydown", wake);
+      document.addEventListener("pointerdown", activate, { once: true });
+      document.addEventListener("keydown", activate, { once: true });
     }
-    setInterval(renderWind, 550);
+    updateHUD();
   }
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
+  return {
+    state,
+    player,
+    begin,
+    step,
+    near,
+    target,
+    environment,
+    wind,
+    particles,
+    reduced: () => prefs.reduced,
+    get runnerVisible() {
+      return !state.ending || (mode === "escaping" && escapeAge < 0.76);
+    },
+    get gateLift() {
+      if (state.ending)
+        return mode === "escaping"
+          ? 1 - clamp((escapeAge - 0.76) / 0.6, 0, 1)
+          : 0;
+      return state.gateOpen
+        ? 1
+        : state.installed
+          ? clamp(1 - gateTimer / 5, 0, 1)
+          : 0;
+    },
+    get mode() {
+      return mode;
+    },
+    get hunter() {
+      return hunter;
+    },
+    get elapsed() {
+      return elapsed;
+    },
+    get lure() {
+      return lure;
+    },
+    get action() {
+      return action;
+    },
+    get cover() {
+      return nearCover;
+    },
+    get incoming() {
+      return incoming;
+    },
+    get transition() {
+      return transition;
+    },
+    get spawnTime() {
+      return spawnTime;
+    },
+  };
 })();

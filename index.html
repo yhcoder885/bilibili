@@ -6,85 +6,141 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#1b1a18" />
+    <meta name="theme-color" content="#151a19" />
     <title>赤碛 · Cinder District</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23231e1b'/%3E%3Cpath d='M3 25 14 6h4l-5 10h4l6-10h5L17 25h-5l4-7h-4l-4 7z' fill='%23db815f'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b211f'/%3E%3Cpath d='M3 25 14 6h4l-5 10h4l6-10h5L17 25h-5l4-7h-4l-4 7z' fill='%23dc936c'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="src/style.css" />
     <script defer src="src/street.js"></script>
     <script defer src="src/shop.js"></script>
     <script defer src="src/shaft.js"></script>
     <script defer src="src/sound.js"></script>
-    <script defer src="src/renderer.js"></script>
+    <script defer src="src/actors.js"></script>
+    <script defer src="src/hunter.js"></script>
+    <script defer src="src/terrain.js"></script>
+    <script defer src="src/controls.js"></script>
     <script defer src="src/game.js"></script>
+    <script defer src="src/renderer.js"></script>
   </head>
   <body>
-    <main class="console">
-      <header>
-        <div class="lockup">
-          <b aria-hidden="true" class="signet"></b>
+    <main id="console">
+      <header class="mast">
+        <div class="brand">
+          <i class="signet" aria-hidden="true"></i>
           <h1>赤碛</h1>
-          <span>CINDER<br />DISTRICT</span>
+          <span lang="en">CINDER<br />DISTRICT</span>
         </div>
-        <div class="system">
-          <button id="sound" title="环境音 M">
-            <span aria-hidden="true">◖</span> 声音</button
-          ><button id="motion" title="减少动态">
-            <span aria-hidden="true">≋</span> 减少动态</button
-          ><button id="markers" title="交互标记 H">
-            <span aria-hidden="true">⌖</span> 标记
+        <nav class="system" aria-label="游戏设置">
+          <span id="display-mode" hidden>沉浸模式</span>
+          <button type="button" id="sound" aria-label="声音" title="声音 M">
+            <i class="sys-icon wave" aria-hidden="true"></i><span>声音</span>
           </button>
-        </div>
+          <button type="button" id="pause" aria-label="暂停" title="暂停 Esc">
+            <i class="sys-icon pause" aria-hidden="true"></i><span>暂停</span>
+          </button>
+          <button type="button" id="fullscreen" title="全屏 F">
+            <i class="sys-icon expand" aria-hidden="true"></i><span>全屏</span>
+          </button>
+        </nav>
       </header>
-      <section id="field" aria-label="探索场景">
+
+      <section id="field" aria-label="行动场景">
         <canvas
           id="world"
           width="576"
           height="324"
-          aria-label="赤碛的固定机位像素场景"
+          aria-label="赤碛生存追逐游戏画面"
         ></canvas>
-        <div id="spots"></div>
-        <div id="transition"></div>
+        <div class="scene-hud">
+          <h2 id="scene-name">砖厂环线</h2>
+          <div class="threat-box">
+            <i aria-hidden="true"></i><span id="threat">周围安静</span>
+          </div>
+        </div>
+        <div id="prompt" aria-live="polite"></div>
+        <div id="toast" role="status"></div>
         <div id="loading" role="status">正在进入灰区…</div>
       </section>
-      <section class="readout" aria-label="位置与随身状态">
-        <div class="location">
-          <h2 id="scene-name">砖厂环线</h2>
-          <span id="scene-en">BRICKWORKS LOOP</span>
+
+      <section class="status" aria-label="行动状态">
+        <div class="objective">
+          <i aria-hidden="true"></i>
+          <div>
+            <span class="caption">当前目标</span
+            ><strong id="goal">寻找穿过厂区的路</strong>
+          </div>
         </div>
-        <div class="goal"><i></i><span id="goal">在灰暴前找到避难处</span></div>
-        <div class="tools">
-          <button id="bag-open">
-            <svg viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M4 7h10l1 8H3zm2-1V3h6v3M6 11h6" /></svg
-            >背包 <small id="bag-count"></small></button
-          ><button id="journal">
-            <svg viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M4 3h10v12H4zM7 3v12M9 7h3M9 10h3" /></svg
-            >手记
+        <div class="vitals">
+          <div class="life">
+            <span class="caption">生命</span><strong id="hp">● ●</strong>
+          </div>
+          <div class="energy">
+            <span class="caption">耐力</span>
+            <div class="gauge">
+              <b
+                id="stamina"
+                role="meter"
+                aria-label="耐力"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100"
+              ></b>
+            </div>
+          </div>
+        </div>
+        <div class="gear">
+          <span class="caption">随身物品</span><strong id="gear">空</strong>
+        </div>
+      </section>
+
+      <section class="touch-deck" aria-label="触屏操作">
+        <div class="move-group">
+          <span class="control-hint">移动 <b>·</b> 外圈疾跑</span>
+          <div id="stick" role="group" aria-label="移动摇杆，推到外圈疾跑">
+            <span class="compass north"></span
+            ><span class="compass east"></span>
+            <span class="compass south"></span
+            ><span class="compass west"></span>
+            <span id="stick-cap"></span>
+          </div>
+        </div>
+        <div class="action-group">
+          <button
+            type="button"
+            class="action crouch"
+            data-action="crouch"
+            aria-pressed="false"
+          >
+            <i aria-hidden="true">⌁</i><span>潜行</span>
+          </button>
+          <button type="button" class="action evade" data-action="dodge">
+            <i aria-hidden="true">»</i><span>闪避</span>
+          </button>
+          <button type="button" class="action use" data-action="interact">
+            <i aria-hidden="true">◇</i><span>互动</span>
+          </button>
+          <button type="button" class="action throw" data-action="lure">
+            <i aria-hidden="true">↗</i><span>掷响片</span>
           </button>
         </div>
       </section>
-      <footer>
-        <div>
-          <time id="time"></time><i></i><span id="condition"></span><i></i
-          ><span id="wind-state"></span>
-        </div>
-        <span class="keyhelp"
-          >点击物件探索 <b>·</b> B 背包 <b>·</b> J 手记</span
-        >
+      <footer class="keyboard" aria-label="键盘操作">
+        <span><kbd>WASD</kbd><b>/</b><kbd>↑↓←→</kbd> 移动</span>
+        <span><kbd>Shift</kbd> 疾跑</span><span><kbd>C</kbd> 潜行</span>
+        <span><kbd>Space</kbd> 闪避</span><span><kbd>E</kbd> 互动</span>
+        <span><kbd>Q</kbd> 掷响片</span><span><kbd>Esc</kbd> 暂停</span
+        ><span><kbd>F</kbd> 全屏</span>
       </footer>
+      <dialog id="dialog" aria-labelledby="d-title">
+        <button type="button" id="dialog-fullscreen" title="全屏 F">
+          全屏
+        </button>
+        <h2 id="d-title"></h2>
+        <div id="d-body"></div>
+        <div id="d-actions"></div>
+      </dialog>
     </main>
-    <dialog id="dialog">
-      <div class="dialog-top">
-        <span id="d-kicker"></span
-        ><button id="close" aria-label="关闭" title="关闭">×</button>
-      </div>
-      <h2 id="d-title"></h2>
-      <div id="d-body"></div>
-    </dialog>
-    <div id="toast" aria-live="polite"></div>
   </body>
 </html>
